@@ -1,3 +1,7 @@
 node_modules
 dist
 public/model
+.DS_Store
+.vite/
+*.tsbuildinfo
+coverage/
