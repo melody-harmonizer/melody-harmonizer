@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Melody Harmonizer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Canta una melodia, trova la tonalità e gli accordi</h1>
+        <p>Scegli tempo e metro, registra con il conteggio (o carica un file), poi decidi dove la melodia deve suonare "a casa".</p>
+      </header>
+
+      <section class="panel">
+        <h2>Tempo</h2>
+        <div class="fields">
+          <label>BPM <input id="bpm" type="number" min="30" max="300" value="100" /></label>
+          <label>Metro
+            <select id="sig"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select>
+          </label>
+          <label>Sfasamento griglia (ms) <input id="shift" type="number" min="-1000" max="1000" step="10" value="0" /></label>
+          <label class="check"><input id="click" type="checkbox" /> Metronomo anche durante la registrazione (usa le cuffie)</label>
+        </div>
+        <p class="hint">Alla registrazione parte un conteggio di una battuta. Per un file caricato, la prima battuta deve iniziare all'inizio del file: altrimenti usa lo sfasamento.</p>
+      </section>
+
+      <section class="controls">
+        <button id="rec" type="button">Registra</button>
+        <label class="file">Carica audio<input id="file" type="file" accept="audio/*" /></label>
+        <button id="play" type="button" disabled>Ascolta con accordi</button>
+        <span id="status" role="status">Pronto.</span>
+      </section>
+
+      <canvas id="roll" aria-label="Note riconosciute e accordi"></canvas>
+
+      <section class="panel">
+        <h2>Tonalità più probabili</h2>
+        <ol id="keys" class="keys"></ol>
+        <p id="hint" class="hint"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Armonizzazione</h2>
+        <div class="fields">
+          <label>Centro tonale <select id="tonic"></select></label>
+          <label>Modo <select id="mode"></select></label>
+          <label>Accordi <select id="ctype"><option value="triad">Triadi</option><option value="seventh">Settime</option></select></label>
+          <label>Cambi per battuta <select id="wpb"><option value="1">1 accordo</option><option value="2">2 accordi</option></select></label>
+        </div>
+        <ol id="prog" class="prog"></ol>
+        <p class="hint">Clicca un accordo per provare le alternative.</p>
+      </section>
+
+      <details class="panel">
+        <summary>Impostazioni di analisi</summary>
+        <div class="settings">
+          <label>Profilo tonalità
+            <select id="profile"><option value="temperley">Temperley</option><option value="krumhansl">Krumhansl-Kessler</option></select>
+          </label>
+          <label>Ampiezza minima <output id="ampOut">0.15</output>
+            <input id="amp" type="range" min="0" max="0.6" step="0.01" value="0.15" />
+          </label>
+          <label>Durata minima (ms) <output id="durOut">80</output>
+            <input id="dur" type="range" min="30" max="300" step="5" value="80" />
+          </label>
+          <label>Peso ultima nota <output id="endOut">1.5</output>
+            <input id="end" type="range" min="1" max="4" step="0.1" value="1.5" />
+          </label>
+        </div>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
