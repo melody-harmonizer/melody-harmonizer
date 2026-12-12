@@ -1,4 +1,4 @@
-/** Registra dal microfono senza elaborazioni (che altererebbero l'intonazione). */
+/** Records from the microphone with no processing (which would alter the pitch). */
 export class MicRecorder {
   private recorder: MediaRecorder | null = null;
   private stream: MediaStream | null = null;

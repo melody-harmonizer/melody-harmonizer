@@ -1,11 +1,11 @@
 import type { MelodyNote, RawNote } from "./types";
 
 export interface CleanupOptions {
-  /** Note più brevi (secondi) vengono scartate. */
+  /** Notes shorter than this (seconds) are discarded. */
   minDuration: number;
-  /** Note con ampiezza inferiore vengono scartate (0..1). */
+  /** Notes quieter than this are discarded (0..1). */
   minAmplitude: number;
-  /** Note uguali separate da meno di questo intervallo (s) vengono unite. */
+  /** Identical notes separated by less than this gap (s) are joined. */
   mergeGap: number;
 }
 
@@ -16,8 +16,8 @@ export const DEFAULT_CLEANUP: CleanupOptions = {
 };
 
 /**
- * Trasforma l'output polifonico di Basic Pitch in una melodia monofonica:
- * dove due note si sovrappongono vince quella con ampiezza maggiore.
+ * Turns the polyphonic output of Basic Pitch into a monophonic melody:
+ * where two notes overlap, the one with the greater amplitude wins.
  */
 export function cleanupMonophonic(
   raw: RawNote[],
@@ -49,12 +49,12 @@ export function cleanupMonophonic(
       continue;
     }
     if (note.amplitude > last.amplitude) {
-      // la nuova nota è più forte: accorcia la precedente
+      // the new note is stronger: shorten the previous one
       last.duration = note.start - last.start;
       if (last.duration < o.minDuration) out.pop();
       out.push({ ...note });
     } else {
-      // la precedente è più forte: la nuova parte dopo di lei, se avanza abbastanza
+      // the previous one is stronger: the new note starts after it, if there is room
       const noteEnd = note.start + note.duration;
       const remaining = noteEnd - lastEnd;
       if (remaining >= o.minDuration) {
@@ -63,7 +63,7 @@ export function cleanupMonophonic(
     }
   }
 
-  // unisce note identiche quasi adiacenti
+  // join identical, nearly adjacent notes
   const merged: MelodyNote[] = [];
   for (const note of out) {
     const prev = merged[merged.length - 1];

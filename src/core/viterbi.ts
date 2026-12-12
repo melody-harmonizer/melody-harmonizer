@@ -1,13 +1,13 @@
 export interface ViterbiResult {
   path: number[];
   score: number;
-  /** through[t][s]: punteggio del miglior percorso complessivo che passa per lo stato s al passo t. */
+  /** through[t][s]: score of the best overall path that passes through state s at step t. */
   through: number[][];
 }
 
 /**
- * Massimizza la somma di emissioni + transizioni + bonus iniziale/finale.
- * emit[t][s] = quanto lo stato s è adatto al passo t; trans(from, to, t) = costo del passaggio verso t.
+ * Maximises the sum of emissions + transitions + start/end bonuses.
+ * emit[t][s] = how well state s fits step t; trans(from, to, t) = cost of moving into t.
  */
 export function viterbi(
   emit: number[][],

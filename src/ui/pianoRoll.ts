@@ -10,7 +10,7 @@ export interface RollView {
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** Disegna note, righe della scala e (se c'è la griglia) le finestre con l'accordo scelto. */
+/** Draws the notes, the scale rows and (when a grid exists) the windows with the chosen chord. */
 export function drawPianoRoll(
   canvas: HTMLCanvasElement,
   notes: MelodyNote[],
@@ -31,7 +31,7 @@ export function drawPianoRoll(
   if (shown.length === 0) {
     g.fillStyle = css("--muted");
     g.font = "15px system-ui";
-    g.fillText("Registra una melodia o carica un file audio.", 20, h / 2);
+    g.fillText("Record a melody or load an audio file.", 20, h / 2);
     return;
   }
 
