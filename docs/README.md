@@ -21,6 +21,18 @@ npm run build
 | playback of melody + chords | src/audio/playback.ts |
 | piano roll drawing | src/ui/pianoRoll.ts |
 
+## File guides
+Each file in `src/core/` has a short guide in `docs/core/`:
+
+| File | Guide |
+|---|---|
+| `src/core/types.ts` | [docs/core/types.md](core/types.md) |
+| `src/core/cleanup.ts` | [docs/core/cleanup.md](core/cleanup.md) |
+| `src/core/keyDetection.ts` | [docs/core/keyDetection.md](core/keyDetection.md) |
+| `src/core/grid.ts` | [docs/core/grid.md](core/grid.md) |
+| `src/core/harmony.ts` | [docs/core/harmony.md](core/harmony.md) |
+| `src/core/viterbi.ts` | [docs/core/viterbi.md](core/viterbi.md) |
+
 ## Known limits
 - monophonic input works best
 - metronome clicks picked up by the microphone may skew the key detection
