@@ -1,6 +1,7 @@
 # Melody Harmonizer
 
-Sing or upload a melody → note cleanup → key detection → chord progression chosen with Viterbi.
+Sing or upload a melody → note cleanup → key detection → chord progression chosen with Viterbi Algorithm and customizable rules.
+
 TypeScript + Vite + Basic Pitch. No backend.
 
 ## Run it
@@ -36,3 +37,4 @@ Each file in `src/core/` has a short guide in `docs/core/`:
 ## Known limits
 - monophonic input works best
 - metronome clicks picked up by the microphone may skew the key detection
+- rules for harmonization have to be reviewed 
