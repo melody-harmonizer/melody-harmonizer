@@ -1,13 +1,13 @@
-/** Ritardo (s) tra la chiamata e il primo click: dà tempo al microfono di partire. */
+/** Delay (s) between the call and the first click: gives the microphone time to start. */
 export const METRO_LEAD = 0.15;
 
 export interface MetroHandle {
-  /** Secondi, dall'inizio della registrazione, a cui cade il primo battere dopo il conteggio. */
+  /** Seconds, from the start of the recording, at which the first downbeat falls after the count-in. */
   countInSeconds: number;
   stop(): void;
 }
 
-/** Conteggio di una battuta, poi (opzionale) il metronomo continua durante la registrazione. */
+/** A one-bar count-in, then (optionally) the metronome keeps going while recording. */
 export function startMetronome(bpm: number, beatsPerBar: number, continuous: boolean): MetroHandle {
   const ctx = new AudioContext();
   const beat = 60 / bpm;

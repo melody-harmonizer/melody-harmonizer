@@ -1,4 +1,4 @@
-/** Nota grezza prodotta da Basic Pitch (può essere polifonica e rumorosa). */
+/** Raw note produced by Basic Pitch (may be polyphonic and noisy). */
 export interface RawNote {
   startTimeSeconds: number;
   durationSeconds: number;
@@ -6,7 +6,7 @@ export interface RawNote {
   amplitude: number;
 }
 
-/** Nota della melodia dopo la pulizia: è il "contratto" tra trascrizione e analisi. */
+/** Melody note after cleanup: the contract between transcription and analysis. */
 export interface MelodyNote {
   midi: number;
   start: number;
@@ -17,8 +17,8 @@ export interface MelodyNote {
 export type KeyMode = "major" | "minor";
 
 export interface KeyCandidate {
-  tonic: number; // pitch class 0..11 (0 = Do)
+  tonic: number; // pitch class 0..11 (0 = C)
   mode: KeyMode;
-  score: number; // correlazione di Pearson, -1..1
-  label: string; // es. "Re minore"
+  score: number; // Pearson correlation, -1..1
+  label: string; // e.g. "D minor"
 }

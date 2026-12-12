@@ -1,7 +1,7 @@
-/** Basic Pitch accetta solo audio a 22050 Hz, mono. */
+/** Basic Pitch only accepts audio at 22050 Hz, mono. */
 export const TARGET_SAMPLE_RATE = 22050;
 
-/** Decodifica (con ricampionamento automatico) e porta a un solo canale. */
+/** Decode (resampling automatically) and collapse to a single channel. */
 export async function decodeToMono(data: ArrayBuffer): Promise<AudioBuffer> {
   const ctx = new AudioContext({ sampleRate: TARGET_SAMPLE_RATE });
   try {

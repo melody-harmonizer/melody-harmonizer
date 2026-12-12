@@ -3,8 +3,8 @@ import { MicRecorder } from "./audio/recorder";
 import { startMetronome, type MetroHandle } from "./audio/metronome";
 import { transcribe } from "./audio/transcriber";
 import { playMelody, stopMelody } from "./audio/playback";
-import { cleanupMonophonic } from "./core/cleanup";
-import { PITCH_CLASS_NAMES, detectKey, type ProfileName } from "./core/keyDetection";
+import { DEFAULT_CLEANUP, cleanupMonophonic } from "./core/cleanup";
+import { DEFAULT_KEY_OPTIONS, PITCH_CLASS_NAMES, detectKey } from "./core/keyDetection";
 import { BEATS_PER_BAR, segment, type Grid, type TimeSig } from "./core/grid";
 import {
   MODE_LABELS, chordMidi, harmonize, scalePcs,
@@ -22,12 +22,12 @@ const statusEl = $("status");
 const recorder = new MicRecorder();
 let metro: MetroHandle | null = null;
 let recording = false;
-let recOffset = 0; // secondi di conteggio prima del primo battere (0 per i file)
+let recOffset = 0; // seconds of count-in before the first downbeat (0 for loaded files)
 let raw: RawNote[] = [];
 let melody: MelodyNote[] = [];
 let candidates: KeyCandidate[] = [];
 let harmony: HarmonizedWindow[] = [];
-let pick: number[] = []; // alternativa scelta per ogni finestra
+let pick: number[] = []; // chosen alternative for each window
 
 const setStatus = (t: string) => (statusEl.textContent = t);
 
@@ -53,11 +53,8 @@ function harmonizeNow() {
 }
 
 function analyze() {
-  melody = cleanupMonophonic(raw, {
-    minAmplitude: Number(val("amp")),
-    minDuration: Number(val("dur")) / 1000,
-  });
-  candidates = detectKey(melody, { profile: val("profile") as ProfileName, endingBoost: Number(val("end")) });
+  melody = cleanupMonophonic(raw, DEFAULT_CLEANUP);
+  candidates = detectKey(melody, DEFAULT_KEY_OPTIONS);
   if (candidates[0]) selectKey(candidates[0], false);
   harmonizeNow();
   render();
@@ -110,23 +107,23 @@ function render() {
 
   const rel = candidates.slice(1, 4).find((c) => c.score > candidates[0].score - 0.05);
   $("hint").textContent = candidates.length
-    ? `${melody.length} note riconosciute, ${harmony.length} finestre.` +
-      (rel ? ` ${candidates[0].label} e ${rel.label} sono molto vicine: scegli quella in cui la melodia suona "a casa".` : "")
+    ? `${melody.length} notes detected, ${harmony.length} windows.` +
+      (rel ? ` ${candidates[0].label} and ${rel.label} are very close: pick the one where the melody feels at home.` : "")
     : "";
 }
 
 async function process(data: ArrayBuffer, offset: number) {
   try {
-    setStatus("Decodifica audio…");
+    setStatus("Decoding audio…");
     const audio = await decodeToMono(data);
-    setStatus("Trascrizione in corso… (il primo avvio carica il modello)");
-    raw = await transcribe(audio, (p) => setStatus(`Trascrizione ${Math.round(p * 100)}%`));
+    setStatus("Transcribing… (the first run loads the model)");
+    raw = await transcribe(audio, (p) => setStatus(`Transcribing ${Math.round(p * 100)}%`));
     recOffset = offset;
     analyze();
-    setStatus(raw.length ? "Fatto." : "Nessuna nota rilevata: prova a cantare più forte.");
+    setStatus(raw.length ? "Done." : "No notes detected: try singing louder.");
   } catch (err) {
     console.error(err);
-    setStatus(`Errore: ${err instanceof Error ? err.message : String(err)}`);
+    setStatus(`Error: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -138,12 +135,12 @@ recBtn.onclick = async () => {
       await recorder.start();
       metro = startMetronome(g.bpm, BEATS_PER_BAR[g.timeSig], $<HTMLInputElement>("click").checked);
       recording = true;
-      recBtn.textContent = "Ferma";
+      recBtn.textContent = "Stop";
       recBtn.classList.add("on");
-      setStatus("Conteggio… poi canta (il BPM resta quello scelto ora).");
+      setStatus("Counting… then sing (the BPM stays as it is now).");
     } else {
       recording = false;
-      recBtn.textContent = "Registra";
+      recBtn.textContent = "Record";
       recBtn.classList.remove("on");
       const offset = metro?.countInSeconds ?? 0;
       metro?.stop();
@@ -151,7 +148,7 @@ recBtn.onclick = async () => {
     }
   } catch (err) {
     recording = false;
-    setStatus(`Microfono non disponibile: ${err instanceof Error ? err.message : String(err)}`);
+    setStatus(`Microphone not available: ${err instanceof Error ? err.message : String(err)}`);
   }
 };
 
@@ -170,14 +167,6 @@ playBtn.onclick = () => {
 
 for (const id of ["bpm", "sig", "shift", "wpb", "tonic", "mode", "ctype"]) {
   $(id).addEventListener("input", () => { harmonizeNow(); render(); });
-}
-for (const id of ["profile", "amp", "dur", "end"]) {
-  $(id).addEventListener("input", () => {
-    $("ampOut").textContent = val("amp");
-    $("durOut").textContent = val("dur");
-    $("endOut").textContent = val("end");
-    if (raw.length) analyze();
-  });
 }
 
 window.addEventListener("resize", render);

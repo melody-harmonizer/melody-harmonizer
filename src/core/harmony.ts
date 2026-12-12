@@ -15,24 +15,24 @@ export const MODE_INTERVALS: Record<ModeName, number[]> = {
 };
 
 export const MODE_LABELS: Record<ModeName, string> = {
-  ionian: "ionico (maggiore)",
-  dorian: "dorico",
-  phrygian: "frigio",
-  lydian: "lidio",
-  mixolydian: "misolidio",
-  aeolian: "eolio (minore naturale)",
+  ionian: "ionian (major)",
+  dorian: "dorian",
+  phrygian: "phrygian",
+  lydian: "lydian",
+  mixolydian: "mixolydian",
+  aeolian: "aeolian (natural minor)",
 };
 
 export interface ChordChoice {
   degree: number; // 0..6
   root: number; // pitch class
-  pcs: number[]; // pitch class delle note dell'accordo, dalla fondamentale in su
+  pcs: number[]; // pitch classes of the chord, from the root upwards
   name: string;
   numeral: string;
 }
 
 export interface HarmonizedWindow extends Window {
-  /** choices[0] è l'accordo scelto da Viterbi; le altre sono le alternative migliori. */
+  /** choices[0] is the chord picked by Viterbi; the others are the best alternatives. */
   choices: ChordChoice[];
 }
 
@@ -42,12 +42,12 @@ export interface HarmonyOptions {
   chordType: ChordType;
 }
 
-/* ---- Tabelle dei pesi (valori di partenza, da tarare all'ascolto) ---- */
-const PRIOR_MAJOR = [1, 0.5, 0.25, 0.8, 0.9, 0.6, 0.1]; // peso di ogni grado (I..VII)
+/* ---- Weight tables (starting values, to be tuned by ear) ---- */
+const PRIOR_MAJOR = [1, 0.5, 0.25, 0.8, 0.9, 0.6, 0.1]; // weight of each degree (I..VII)
 const PRIOR_MINOR = [1, 0.1, 0.5, 0.7, 0.4, 0.6, 0.5];
 const MINOR_LIKE = new Set<ModeName>(["dorian", "phrygian", "aeolian"]);
 const CHARACTERISTIC: Partial<Record<ModeName, number>> = { dorian: 3, phrygian: 1, lydian: 1, mixolydian: 6 };
-// peso della transizione in base a quanti gradi si sale (0 = stesso accordo)
+// transition weight based on how many degrees apart the chords are (0 = same chord)
 const TRANSITION = [0.2, 0.3, 0.2, 0.6, 0.5, 0.2, 0.5];
 export const WEIGHTS = { fit: 4, characteristic: 0.3, start: 1, end: 1.5 };
 
@@ -70,13 +70,13 @@ export function buildChords(tonic: number, mode: ModeName, type: ChordType): Cho
   });
 }
 
-/** Note MIDI per la riproduzione: fondamentale nell'ottava 3, poi le altre note impilate. */
+/** MIDI notes for playback: root in octave 3, the other chord tones stacked above. */
 export function chordMidi(c: ChordChoice): number[] {
   const base = 48 + c.root;
   return c.pcs.map((p) => base + ((p - c.root + 12) % 12));
 }
 
-/** Quanto l'accordo si adatta alle note della finestra: da -0.5 a 1. Le note sul primo battito contano il doppio. */
+/** How well a chord fits the notes of a window: from -0.5 to 1. Notes on the downbeat count double. */
 function fit(w: Window, c: ChordChoice): number {
   let total = 0, inside = 0;
   for (const n of w.notes) {
@@ -87,7 +87,7 @@ function fit(w: Window, c: ChordChoice): number {
   return total === 0 ? 0 : (inside - 0.5 * (total - inside)) / total;
 }
 
-/** Sceglie un accordo diatonico per ogni finestra con Viterbi. La tonica e il modo cambiano solo i pesi funzionali. */
+/** Picks a diatonic chord for every window with Viterbi. Tonic and mode only change the functional weights. */
 export function harmonize(windows: Window[], o: HarmonyOptions): HarmonizedWindow[] {
   if (windows.length === 0) return [];
   const chords = buildChords(o.tonic, o.mode, o.chordType);

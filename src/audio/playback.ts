@@ -23,7 +23,7 @@ function tone(c: AudioContext, t: number, midi: number, dur: number, gainValue: 
   osc.stop(t + dur + 0.02);
 }
 
-/** Riproduce melodia e accordi a partire da `origin` (il primo battere). */
+/** Plays the melody and the chords starting from `origin` (the first downbeat). */
 export function playMelody(notes: MelodyNote[], chords: PlaybackChord[], origin: number, onEnd: () => void): void {
   stopMelody();
   const audible = notes.filter((n) => n.start + n.duration > origin);

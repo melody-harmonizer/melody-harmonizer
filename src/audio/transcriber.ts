@@ -20,7 +20,7 @@ export const DEFAULT_TRANSCRIBE: TranscribeOptions = {
 
 let model: BasicPitch | null = null;
 
-/** Unico punto del progetto che conosce Basic Pitch. */
+/** The only place in the project that knows about Basic Pitch. */
 export async function transcribe(
   audio: AudioBuffer,
   onProgress?: (fraction: number) => void,

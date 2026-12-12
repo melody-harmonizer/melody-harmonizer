@@ -2,7 +2,7 @@ import type { KeyCandidate, KeyMode, MelodyNote } from "./types";
 
 export type ProfileName = "temperley" | "krumhansl";
 
-/** Profili di tonalità (peso di ciascun grado cromatico rispetto alla tonica). */
+/** Key profiles (weight of each chromatic degree relative to the tonic). */
 const PROFILES: Record<ProfileName, Record<KeyMode, number[]>> = {
   krumhansl: {
     major: [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
@@ -15,17 +15,17 @@ const PROFILES: Record<ProfileName, Record<KeyMode, number[]>> = {
 };
 
 export const PITCH_CLASS_NAMES = [
-  "Do", "Re♭", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si",
+  "C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B",
 ];
 
 const SCALES: Record<KeyMode, number[]> = {
   major: [0, 2, 4, 5, 7, 9, 11],
-  minor: [0, 2, 3, 5, 7, 8, 10], // minore naturale
+  minor: [0, 2, 3, 5, 7, 8, 10], // natural minor
 };
 
 export interface KeyDetectionOptions {
   profile: ProfileName;
-  /** Moltiplicatore di peso per l'ultima nota (spesso è la tonica). */
+  /** Weight multiplier for the last note (usually the tonic). */
   endingBoost: number;
 }
 
@@ -34,7 +34,7 @@ export const DEFAULT_KEY_OPTIONS: KeyDetectionOptions = {
   endingBoost: 1.5,
 };
 
-/** Istogramma delle 12 pitch class pesato per durata. */
+/** Duration-weighted histogram of the 12 pitch classes. */
 export function pitchClassHistogram(notes: MelodyNote[], endingBoost = 1): number[] {
   const hist = new Array<number>(12).fill(0);
   notes.forEach((n, i) => {
@@ -57,7 +57,7 @@ function pearson(a: number[], b: number[]): number {
   return da === 0 || db === 0 ? 0 : num / Math.sqrt(da * db);
 }
 
-/** Restituisce le 24 tonalità ordinate dalla più alla meno probabile. */
+/** Returns the 24 keys, from most to least likely. */
 export function detectKey(
   notes: MelodyNote[],
   options: Partial<KeyDetectionOptions> = {},
@@ -71,20 +71,20 @@ export function detectKey(
   for (const mode of ["major", "minor"] as KeyMode[]) {
     const profile = PROFILES[o.profile][mode];
     for (let tonic = 0; tonic < 12; tonic++) {
-      // profilo ruotato: il grado 0 cade sulla tonica candidata
+      // rotated profile: degree 0 lands on the candidate tonic
       const rotated = profile.map((_, pc) => profile[(pc - tonic + 12) % 12]);
       result.push({
         tonic,
         mode,
         score: pearson(hist, rotated),
-        label: `${PITCH_CLASS_NAMES[tonic]} ${mode === "major" ? "maggiore" : "minore"}`,
+        label: `${PITCH_CLASS_NAMES[tonic]} ${mode === "major" ? "major" : "minor"}`,
       });
     }
   }
   return result.sort((a, b) => b.score - a.score);
 }
 
-/** Pitch class (0..11) della scala diatonica della tonalità. */
+/** Pitch classes (0..11) of the diatonic scale of a key. */
 export function scalePitchClasses(key: Pick<KeyCandidate, "tonic" | "mode">): number[] {
   return SCALES[key.mode].map((d) => (d + key.tonic) % 12);
 }
