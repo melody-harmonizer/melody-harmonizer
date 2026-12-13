@@ -7,7 +7,7 @@ TypeScript + Vite + Basic Pitch. No backend.
 ## Run it
 npm install        # postinstall copies the Basic Pitch model into public/model
 npm run dev        # http://localhost:5173
-npm test           # 17 unit tests
+npm test           # 42 unit tests
 npm run build
 
 ## Where to change what
