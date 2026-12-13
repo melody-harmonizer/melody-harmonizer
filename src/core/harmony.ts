@@ -1,27 +1,10 @@
 import { PITCH_CLASS_NAMES } from "./keyDetection";
 import type { Window } from "./grid";
+import { MODE_INTERVALS, type ModeName } from "./modes";
 import { viterbi } from "./viterbi";
 
-export type ModeName = "ionian" | "dorian" | "phrygian" | "lydian" | "mixolydian" | "aeolian";
+export type { ModeName } from "./modes";
 export type ChordType = "triad" | "seventh";
-
-export const MODE_INTERVALS: Record<ModeName, number[]> = {
-  ionian: [0, 2, 4, 5, 7, 9, 11],
-  dorian: [0, 2, 3, 5, 7, 9, 10],
-  phrygian: [0, 1, 3, 5, 7, 8, 10],
-  lydian: [0, 2, 4, 6, 7, 9, 11],
-  mixolydian: [0, 2, 4, 5, 7, 9, 10],
-  aeolian: [0, 2, 3, 5, 7, 8, 10],
-};
-
-export const MODE_LABELS: Record<ModeName, string> = {
-  ionian: "ionian (major)",
-  dorian: "dorian",
-  phrygian: "phrygian",
-  lydian: "lydian",
-  mixolydian: "mixolydian",
-  aeolian: "aeolian (natural minor)",
-};
 
 export interface ChordChoice {
   degree: number; // 0..6
@@ -45,7 +28,7 @@ export interface HarmonyOptions {
 /* ---- Weight tables (starting values, to be tuned by ear) ---- */
 const PRIOR_MAJOR = [1, 0.5, 0.25, 0.8, 0.9, 0.6, 0.1]; // weight of each degree (I..VII)
 const PRIOR_MINOR = [1, 0.1, 0.5, 0.7, 0.4, 0.6, 0.5];
-const MINOR_LIKE = new Set<ModeName>(["dorian", "phrygian", "aeolian"]);
+const MINOR_LIKE = new Set<ModeName>(["dorian", "phrygian", "aeolian", "locrian"]);
 const CHARACTERISTIC: Partial<Record<ModeName, number>> = { dorian: 3, phrygian: 1, lydian: 1, mixolydian: 6 };
 // transition weight based on how many degrees apart the chords are (0 = same chord)
 const TRANSITION = [0.2, 0.3, 0.2, 0.6, 0.5, 0.2, 0.5];

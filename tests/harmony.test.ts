@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { segment, type Grid } from "../src/core/grid";
 import { buildChords, harmonize } from "../src/core/harmony";
+import { detectKey } from "../src/core/keyDetection";
 import { viterbi } from "../src/core/viterbi";
 import type { MelodyNote } from "../src/core/types";
 
@@ -67,5 +68,25 @@ describe("harmonize", () => {
   it("names triads and sevenths correctly", () => {
     expect(buildChords(0, "ionian", "triad").map((c) => c.name)).toEqual(["C", "Dm", "Em", "F", "G", "Am", "B°"]);
     expect(buildChords(0, "ionian", "seventh").map((c) => c.name)).toEqual(["Cmaj7", "Dm7", "Em7", "Fmaj7", "G7", "Am7", "Bm7♭5"]);
+  });
+});
+
+describe("detectKey → harmonize", () => {
+  // D natural minor: the notes are those of F major, but the melody is at home on D.
+  const dMinor = [74, 72, 70, 69, 70, 69, 67, 65, 64, 65, 67, 69, 70, 72, 69, 62];
+  const notes: MelodyNote[] = dMinor.map((midi, i) => ({
+    midi, start: i * 0.5, duration: 0.5, amplitude: 0.8,
+  }));
+
+  it("keeps D as the tonal centre instead of harmonising in the relative major", () => {
+    const key = detectKey(notes)[0];
+    expect(key.label).toBe("D minor");
+    expect(key.collectionRoot).toBe(5); // the collection is F major, the key is not
+
+    const g: Grid = { bpm: 120, timeSig: "4/4", offset: 0 };
+    const prog = harmonize(segment(notes, g), {
+      tonic: key.tonic, mode: key.mode, chordType: "triad",
+    }).map((w) => w.choices[0].name);
+    expect(prog).toEqual(["Dm", "Gm", "C", "Dm"]);
   });
 });

@@ -1,3 +1,5 @@
+import type { ModeName } from "./modes";
+
 /** Raw note produced by Basic Pitch (may be polyphonic and noisy). */
 export interface RawNote {
   startTimeSeconds: number;
@@ -14,11 +16,11 @@ export interface MelodyNote {
   amplitude: number;
 }
 
-export type KeyMode = "major" | "minor";
-
 export interface KeyCandidate {
   tonic: number; // pitch class 0..11 (0 = C)
-  mode: KeyMode;
-  score: number; // Pearson correlation, -1..1
-  label: string; // e.g. "D minor"
+  mode: ModeName; // rotation of the tonic inside the collection
+  collectionRoot: number; // root of the major scale that contains the notes
+  score: number; // higher is better; only meaningful as a ranking
+  label: string; // e.g. "D dorian"
+  reasons: string[]; // why this tonic was proposed, for the interface
 }

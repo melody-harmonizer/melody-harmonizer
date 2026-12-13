@@ -1,90 +1,182 @@
-import type { KeyCandidate, KeyMode, MelodyNote } from "./types";
+import { MODE_INTERVALS, MODE_ORDER, MODE_SHORT, type ModeName } from "./modes";
+import type { KeyCandidate, MelodyNote } from "./types";
 
-export type ProfileName = "temperley" | "krumhansl";
-
-/** Key profiles (weight of each chromatic degree relative to the tonic). */
-const PROFILES: Record<ProfileName, Record<KeyMode, number[]>> = {
-  krumhansl: {
-    major: [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
-    minor: [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17],
-  },
-  temperley: {
-    major: [5.0, 2.0, 3.5, 2.0, 4.5, 4.0, 2.0, 4.5, 2.0, 3.5, 1.5, 4.0],
-    minor: [5.0, 2.0, 3.5, 4.5, 2.0, 4.0, 2.0, 4.5, 3.5, 2.0, 1.5, 4.0],
-  },
-};
-
+/** Pitch-class names used in key and chord labels. */
 export const PITCH_CLASS_NAMES = [
   "C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B",
 ];
 
-const SCALES: Record<KeyMode, number[]> = {
-  major: [0, 2, 4, 5, 7, 9, 11],
-  minor: [0, 2, 3, 5, 7, 8, 10], // natural minor
+const MAJOR = MODE_INTERVALS.ionian;
+
+/**
+ * The note (in semitones above the tonic) that tells a mode apart from its
+ * closest tonal reading: the major 6th for dorian, the flat 2nd for phrygian,
+ * the augmented 4th for lydian, the flat 7th for mixolydian.
+ *
+ * If the melody never uses it, the mode is not supported by the notes and is
+ * not proposed at all. Without this check a melody that simply avoids its 7th
+ * degree would be "compatible" with ionian, mixolydian and dorian at once.
+ */
+const CHARACTERISTIC_DEGREE: Partial<Record<ModeName, number>> = {
+  dorian: 9,
+  phrygian: 1,
+  lydian: 6,
+  mixolydian: 10,
+  locrian: 6,
 };
 
 export interface KeyDetectionOptions {
-  profile: ProfileName;
-  /** Weight multiplier for the last note (usually the tonic). */
-  endingBoost: number;
+  /** Weight of the cue "the melody ends on this note". */
+  endingWeight: number;
+  /** Weight of the cue "the melody starts on this note". */
+  firstWeight: number;
+  /** Weight of the cue "this note carries a large share of the duration". */
+  durationWeight: number;
+  /** Weight of the cue "the diatonic triad of this note is fully present". */
+  triadWeight: number;
+  /** How much the collection fit counts compared with the tonic cues. */
+  collectionWeight: number;
+  /**
+   * How much worse than the best collection a collection may be and still be
+   * considered. 0.15 means "up to 7.5% of the duration outside the scale".
+   */
+  collectionGate: number;
+  /** Bonus for the two tonal readings (ionian, aeolian), the default in tonal music. */
+  tonalBonus: number;
+  /** How many candidates are returned. */
+  maxCandidates: number;
 }
 
 export const DEFAULT_KEY_OPTIONS: KeyDetectionOptions = {
-  profile: "temperley",
-  endingBoost: 1.5,
+  endingWeight: 2,
+  firstWeight: 0.8,
+  durationWeight: 1.2,
+  triadWeight: 0.8,
+  collectionWeight: 3,
+  collectionGate: 0.15,
+  tonalBonus: 0.1,
+  maxCandidates: 6,
 };
 
-/** Duration-weighted histogram of the 12 pitch classes. */
-export function pitchClassHistogram(notes: MelodyNote[], endingBoost = 1): number[] {
-  const hist = new Array<number>(12).fill(0);
-  notes.forEach((n, i) => {
-    const boost = i === notes.length - 1 ? endingBoost : 1;
-    hist[((n.midi % 12) + 12) % 12] += n.duration * boost;
-  });
-  return hist;
+const pcOf = (midi: number) => ((midi % 12) + 12) % 12;
+
+/** One of the 12 major scales, as 7 pitch classes in scale-degree order. */
+function majorScale(root: number): number[] {
+  return MAJOR.map((i) => (i + root) % 12);
 }
 
-function pearson(a: number[], b: number[]): number {
-  const n = a.length;
-  const ma = a.reduce((s, v) => s + v, 0) / n;
-  const mb = b.reduce((s, v) => s + v, 0) / n;
-  let num = 0, da = 0, db = 0;
-  for (let i = 0; i < n; i++) {
-    num += (a[i] - ma) * (b[i] - mb);
-    da += (a[i] - ma) ** 2;
-    db += (b[i] - mb) ** 2;
+/** Duration-weighted pitch-class histogram plus the first and last note. */
+interface Profile {
+  weight: number[]; // 12 slots
+  total: number;
+  first: number;
+  last: number;
+}
+
+function profileOf(notes: MelodyNote[]): Profile {
+  const weight = new Array<number>(12).fill(0);
+  for (const n of notes) weight[pcOf(n.midi)] += n.duration;
+  return {
+    weight,
+    total: weight.reduce((s, v) => s + v, 0),
+    first: pcOf(notes[0].midi),
+    last: pcOf(notes[notes.length - 1].midi),
+  };
+}
+
+/**
+ * How well a collection explains the melody: 1 when every note is inside it,
+ * 0 when the weight is split evenly, negative when most of it is outside.
+ */
+function collectionFit(p: Profile, scale: number[]): number {
+  if (p.total === 0) return 0;
+  const set = new Set(scale);
+  let inside = 0;
+  for (let i = 0; i < 12; i++) if (set.has(i)) inside += p.weight[i];
+  return (inside - (p.total - inside)) / p.total;
+}
+
+/** Evidence that the given degree of the collection is the tonic. */
+function tonicEvidence(
+  p: Profile,
+  scale: number[],
+  degree: number,
+  o: KeyDetectionOptions,
+): { score: number; reasons: string[] } {
+  const tonic = scale[degree];
+  const triad = [scale[degree], scale[(degree + 2) % 7], scale[(degree + 4) % 7]];
+  const name = PITCH_CLASS_NAMES[tonic];
+  const reasons: string[] = [];
+  let score = 0;
+
+  if (p.last === tonic) {
+    score += o.endingWeight;
+    reasons.push(`ends on ${name}`);
   }
-  return da === 0 || db === 0 ? 0 : num / Math.sqrt(da * db);
+  if (p.first === tonic) {
+    score += o.firstWeight;
+    reasons.push(`starts on ${name}`);
+  }
+
+  const share = p.total > 0 ? p.weight[tonic] / p.total : 0;
+  score += o.durationWeight * share;
+  if (share >= 0.15) reasons.push(`${Math.round(share * 100)}% of the duration`);
+
+  if (triad.every((pitchClass) => p.weight[pitchClass] > 0)) {
+    score += o.triadWeight;
+    reasons.push(`${name} triad present`);
+  }
+
+  return { score, reasons };
 }
 
-/** Returns the 24 keys, from most to least likely. */
+/**
+ * Ranks (collection, tonic) pairs, from most to least likely.
+ *
+ * The two stages answer two different questions: the collection comes from the
+ * whole duration histogram (which 7 notes), the tonic from the emphasis (first
+ * note, last note, duration share, tonic triad). The mode is not estimated: it
+ * is the rotation of the tonic inside the collection, so a melody using
+ * D E F G A B C with D as its home comes out as "D dorian", not "C major".
+ */
 export function detectKey(
   notes: MelodyNote[],
   options: Partial<KeyDetectionOptions> = {},
 ): KeyCandidate[] {
-  const o = { ...DEFAULT_KEY_OPTIONS, ...options };
   if (notes.length === 0) return [];
+  const o = { ...DEFAULT_KEY_OPTIONS, ...options };
+  const p = profileOf(notes);
 
-  const hist = pitchClassHistogram(notes, o.endingBoost);
-  const result: KeyCandidate[] = [];
+  const scored: Omit<KeyCandidate, "label">[] = [];
+  const scales = Array.from({ length: 12 }, (_, root) => majorScale(root));
+  const fits = scales.map((scale) => collectionFit(p, scale));
+  const bestFit = Math.max(...fits);
 
-  for (const mode of ["major", "minor"] as KeyMode[]) {
-    const profile = PROFILES[o.profile][mode];
-    for (let tonic = 0; tonic < 12; tonic++) {
-      // rotated profile: degree 0 lands on the candidate tonic
-      const rotated = profile.map((_, pc) => profile[(pc - tonic + 12) % 12]);
-      result.push({
+  for (let root = 0; root < 12; root++) {
+    // A collection with notes outside it is not a candidate: the harmoniser
+    // would build chords on notes the melody does not play.
+    if (fits[root] < bestFit - o.collectionGate) continue;
+    const scale = scales[root];
+    const fit = fits[root];
+    for (let degree = 0; degree < 7; degree++) {
+      const mode = MODE_ORDER[degree];
+      const tonic = scale[degree];
+      const characteristic = CHARACTERISTIC_DEGREE[mode];
+      if (characteristic !== undefined && p.weight[(tonic + characteristic) % 12] === 0) continue;
+      const evidence = tonicEvidence(p, scale, degree, o);
+      const tonal = mode === "ionian" || mode === "aeolian" ? o.tonalBonus : 0;
+      scored.push({
         tonic,
         mode,
-        score: pearson(hist, rotated),
-        label: `${PITCH_CLASS_NAMES[tonic]} ${mode === "major" ? "major" : "minor"}`,
+        collectionRoot: root,
+        score: o.collectionWeight * fit + evidence.score + tonal,
+        reasons: evidence.reasons,
       });
     }
   }
-  return result.sort((a, b) => b.score - a.score);
-}
 
-/** Pitch classes (0..11) of the diatonic scale of a key. */
-export function scalePitchClasses(key: Pick<KeyCandidate, "tonic" | "mode">): number[] {
-  return SCALES[key.mode].map((d) => (d + key.tonic) % 12);
+  scored.sort((a, b) => b.score - a.score || a.tonic - b.tonic);
+  return scored
+    .slice(0, o.maxCandidates)
+    .map((c) => ({ ...c, label: `${PITCH_CLASS_NAMES[c.tonic]} ${MODE_SHORT[c.mode]}` }));
 }
