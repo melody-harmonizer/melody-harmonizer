@@ -4,11 +4,12 @@ import { startMetronome, type MetroHandle } from "./audio/metronome";
 import { transcribe } from "./audio/transcriber";
 import { playMelody, stopMelody } from "./audio/playback";
 import { DEFAULT_CLEANUP, cleanupMonophonic } from "./core/cleanup";
-import { DEFAULT_KEY_OPTIONS, PITCH_CLASS_NAMES, detectKey } from "./core/keyDetection";
+import { PITCH_CLASS_NAMES, detectKey } from "./core/keyDetection";
 import { BEATS_PER_BAR, segment, type Grid, type TimeSig } from "./core/grid";
+import { MODE_INTERVALS, MODE_ORDER, MODE_SHORT, type ModeName } from "./core/modes";
 import {
-  MODE_LABELS, chordMidi, harmonize, scalePcs,
-  type ChordType, type HarmonizedWindow, type ModeName,
+  chordMidi, harmonize, scalePcs,
+  type ChordType, type HarmonizedWindow,
 } from "./core/harmony";
 import type { KeyCandidate, MelodyNote, RawNote } from "./core/types";
 import { drawPianoRoll } from "./ui/pianoRoll";
@@ -18,6 +19,8 @@ const val = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id).value;
 const recBtn = $<HTMLButtonElement>("rec");
 const playBtn = $<HTMLButtonElement>("play");
 const statusEl = $("status");
+const keySelect = $<HTMLSelectElement>("key");
+const allKeys = $<HTMLInputElement>("allkeys");
 
 const recorder = new MicRecorder();
 let metro: MetroHandle | null = null;
@@ -28,14 +31,85 @@ let melody: MelodyNote[] = [];
 let candidates: KeyCandidate[] = [];
 let harmony: HarmonizedWindow[] = [];
 let pick: number[] = []; // chosen alternative for each window
+let key: { tonic: number; mode: ModeName } = { tonic: 0, mode: "ionian" };
+let keySignature = ""; // last content of the key select, to rebuild it only when needed
 
 const setStatus = (t: string) => (statusEl.textContent = t);
 
-$("tonic").append(...PITCH_CLASS_NAMES.map((n, i) => new Option(n, String(i))));
-$("mode").append(...(Object.keys(MODE_LABELS) as ModeName[]).map((m) => new Option(MODE_LABELS[m], m)));
+const tonic = () => key.tonic;
+const mode = () => key.mode;
+const keyValue = (t: number, m: ModeName) => `${t}:${m}`;
+const keyLabel = (t: number, m: ModeName) => `${PITCH_CLASS_NAMES[t]} ${MODE_SHORT[m]}`;
 
-const tonic = () => Number(val("tonic"));
-const mode = () => val("mode") as ModeName;
+function parseKey(value: string): { tonic: number; mode: ModeName } {
+  const [t, m] = value.split(":");
+  return { tonic: Number(t), mode: m as ModeName };
+}
+
+/**
+ * The keys worth offering: the candidates within reach of the best one, plus
+ * the relative key when the winner is a tonal reading (C major also offers
+ * A minor and vice versa). Modal readings are already filtered inside
+ * `detectKey`, which drops the ones whose characteristic note never appears.
+ */
+function suggested(): KeyCandidate[] {
+  const best = candidates[0];
+  if (!best) return [];
+  const list = candidates.filter((c) => c.score >= best.score - 1.1).slice(0, 3);
+  if (best.mode === "ionian" || best.mode === "aeolian") {
+    const partnerMode: ModeName = best.mode === "ionian" ? "aeolian" : "ionian";
+    const partner = candidates.find(
+      (c) => c.collectionRoot === best.collectionRoot && c.mode === partnerMode,
+    );
+    if (partner && !list.includes(partner)) list.push(partner);
+  }
+  return list.sort((a, b) => b.score - a.score);
+}
+
+function buildKeySelect() {
+  const groups: HTMLOptGroupElement[] = [];
+  const list = suggested();
+  if (list.length > 0) {
+    const g = document.createElement("optgroup");
+    g.label = "Suggested";
+    g.append(...list.map((c) => new Option(c.label, keyValue(c.tonic, c.mode))));
+    groups.push(g);
+  }
+
+  if (allKeys.checked) {
+    for (let root = 0; root < 12; root++) {
+      const g = document.createElement("optgroup");
+      g.label = `${PITCH_CLASS_NAMES[root]} major collection`;
+      for (let d = 0; d < 7; d++) {
+        const t = (root + MODE_INTERVALS.ionian[d]) % 12;
+        g.append(new Option(keyLabel(t, MODE_ORDER[d]), keyValue(t, MODE_ORDER[d])));
+      }
+      groups.push(g);
+    }
+  }
+
+  const current = keyValue(key.tonic, key.mode);
+  if (!groups.some((g) => [...g.children].some((o) => (o as HTMLOptionElement).value === current))) {
+    const g = document.createElement("optgroup");
+    g.label = list.length > 0 ? "Selected" : "Key";
+    g.append(new Option(keyLabel(key.tonic, key.mode), current));
+    groups.unshift(g);
+  }
+
+  keySelect.replaceChildren(...groups);
+  keySelect.value = current;
+}
+
+function refreshKeySelect() {
+  const signature = [
+    candidates.map((c) => `${c.tonic}:${c.mode}`).join(","),
+    String(allKeys.checked),
+    keyValue(key.tonic, key.mode),
+  ].join("|");
+  if (signature === keySignature) return;
+  keySignature = signature;
+  buildKeySelect();
+}
 
 function grid(): Grid {
   const bpm = Math.min(300, Math.max(30, Number(val("bpm")) || 100));
@@ -54,19 +128,21 @@ function harmonizeNow() {
 
 function analyze() {
   melody = cleanupMonophonic(raw, DEFAULT_CLEANUP);
-  candidates = detectKey(melody, DEFAULT_KEY_OPTIONS);
-  if (candidates[0]) selectKey(candidates[0], false);
+  candidates = detectKey(melody);
+  if (candidates[0]) key = { tonic: candidates[0].tonic, mode: candidates[0].mode };
   harmonizeNow();
   render();
 }
 
-function selectKey(c: KeyCandidate, redraw = true) {
-  $<HTMLSelectElement>("tonic").value = String(c.tonic);
-  $<HTMLSelectElement>("mode").value = c.mode === "major" ? "ionian" : "aeolian";
-  if (redraw) { harmonizeNow(); render(); }
+function selectKey(c: KeyCandidate) {
+  key = { tonic: c.tonic, mode: c.mode };
+  harmonizeNow();
+  render();
 }
 
 function render() {
+  refreshKeySelect();
+
   const g = grid();
   const view = harmony.length
     ? {
@@ -77,14 +153,20 @@ function render() {
     : undefined;
   drawPianoRoll($<HTMLCanvasElement>("roll"), melody, scalePcs(tonic(), mode()), tonic(), view);
 
+  const list = suggested();
+  const bestScore = list[0]?.score ?? 1;
+
   $("keys").replaceChildren(
-    ...candidates.slice(0, 5).map((c) => {
+    ...list.map((c) => {
       const li = document.createElement("li");
       const b = document.createElement("button");
-      const active = c.tonic === tonic() && (mode() === "ionian" ? c.mode === "major" : mode() === "aeolian" && c.mode === "minor");
+      const active = c.tonic === tonic() && c.mode === mode();
       b.type = "button";
       b.setAttribute("aria-pressed", String(active));
-      b.innerHTML = `<span>${c.label}</span><span class="bar"><i style="width:${Math.max(0, c.score) * 100}%"></i></span><span class="score">${c.score.toFixed(2)}</span>`;
+      b.innerHTML =
+        `<span class="keyname"><b>${c.label}</b><small>${c.reasons.join(" · ")}</small></span>` +
+        `<span class="bar"><i style="width:${Math.max(4, (c.score / bestScore) * 100)}%"></i></span>` +
+        `<span class="score">${c.score.toFixed(1)}</span>`;
       b.onclick = () => selectKey(c);
       li.append(b);
       return li;
@@ -105,10 +187,11 @@ function render() {
     }),
   );
 
-  const rel = candidates.slice(1, 4).find((c) => c.score > candidates[0].score - 0.05);
+  const second = list[1];
+  const close = second && bestScore - second.score < 0.4;
   $("hint").textContent = candidates.length
     ? `${melody.length} notes detected, ${harmony.length} windows.` +
-      (rel ? ` ${candidates[0].label} and ${rel.label} are very close: pick the one where the melody feels at home.` : "")
+      (close ? ` ${list[0].label} and ${second.label} are very close: pick the one where the melody feels at home.` : "")
     : "";
 }
 
@@ -165,9 +248,20 @@ playBtn.onclick = () => {
   playMelody(melody, chords, grid().offset, () => (playBtn.disabled = harmony.length === 0));
 };
 
-for (const id of ["bpm", "sig", "shift", "wpb", "tonic", "mode", "ctype"]) {
+for (const id of ["bpm", "sig", "shift", "wpb", "ctype"]) {
   $(id).addEventListener("input", () => { harmonizeNow(); render(); });
 }
+
+keySelect.addEventListener("change", () => {
+  key = parseKey(keySelect.value);
+  harmonizeNow();
+  render();
+});
+
+allKeys.addEventListener("change", () => {
+  keySignature = "";
+  render();
+});
 
 window.addEventListener("resize", render);
 render();

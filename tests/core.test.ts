@@ -1,30 +1,79 @@
 import { describe, expect, it } from "vitest";
 import { cleanupMonophonic } from "../src/core/cleanup";
 import { detectKey } from "../src/core/keyDetection";
+import { MODE_INTERVALS, MODE_ORDER } from "../src/core/modes";
 import type { MelodyNote, RawNote } from "../src/core/types";
 
 const seq = (midis: number[], dur = 0.5): MelodyNote[] =>
   midis.map((midi, i) => ({ midi, start: i * dur, duration: dur, amplitude: 0.8 }));
 
+// Fra Martino in C: the melody is diatonic to C major, but the same seven notes
+// are D dorian, E phrygian, ... The ending note is what tells the tonics apart.
+const FRA_MARTINO = [
+  60, 62, 64, 60, 60, 62, 64, 60, 64, 65, 67, 64, 65, 67,
+  67, 69, 67, 65, 64, 60, 67, 69, 67, 65, 64, 60,
+];
+
 describe("detectKey", () => {
   it("Fra Martino → C major", () => {
-    const m = [60, 62, 64, 60, 60, 62, 64, 60, 64, 65, 67, 64, 65, 67,
-      67, 69, 67, 65, 64, 60, 67, 69, 67, 65, 64, 60, 60, 55, 60, 60, 55, 60];
-    expect(detectKey(seq(m))[0].label).toBe("C major");
+    expect(detectKey(seq([...FRA_MARTINO, 60]))[0].label).toBe("C major");
   });
 
-  it("melody ending on A → A minor", () => {
-    const m = [69, 71, 72, 71, 69, 64, 65, 64, 62, 60, 62, 64, 69, 72, 71, 69, 67, 65, 64, 69];
-    expect(detectKey(seq(m))[0].label).toBe("A minor");
+  it("the same notes ending on A → A minor, not C major", () => {
+    expect(detectKey(seq([...FRA_MARTINO, 69]))[0].label).toBe("A minor");
   });
 
-  it("transposed by 2 semitones → D major", () => {
-    const m = [60, 62, 64, 60, 60, 62, 64, 60, 64, 65, 67, 64, 65, 67, 60].map((x) => x + 2);
-    expect(detectKey(seq(m))[0].label).toBe("D major");
+  it("D dorian → D dorian, not C major", () => {
+    // D E F G A B C, ending on D: the collection is C major, the tonic is D
+    const m = [62, 64, 65, 67, 69, 71, 72, 74, 72, 71, 69, 67, 65, 64, 62];
+    const top = detectKey(seq(m))[0];
+    expect(top.label).toBe("D dorian");
+    expect(top.collectionRoot).toBe(0); // the notes are those of C major
+  });
+
+  it("D aeolian → D minor, not F major", () => {
+    // same as dorian but with B flat: the collection becomes F major
+    const m = [62, 64, 65, 67, 69, 70, 72, 74, 72, 70, 69, 67, 65, 64, 62];
+    const top = detectKey(seq(m))[0];
+    expect(top.label).toBe("D minor");
+    expect(top.collectionRoot).toBe(5); // F major
+  });
+
+  it("G mixolydian → G mixolydian, not C major", () => {
+    // G A B C D E F natural
+    const m = [67, 69, 71, 72, 74, 76, 77, 79, 77, 76, 74, 72, 71, 69, 67];
+    expect(detectKey(seq(m))[0].label).toBe("G mixolydian");
+  });
+
+  it("C lydian → C lydian, not G major", () => {
+    // C D E F sharp G A B
+    const m = [60, 62, 64, 66, 67, 69, 71, 72, 71, 69, 67, 66, 64, 62, 60];
+    expect(detectKey(seq(m))[0].label).toBe("C lydian");
+  });
+
+  it("an arpeggio of the tonic triad stays tonal: C E G → C major", () => {
+    expect(detectKey(seq([60, 64, 67, 72, 67, 64, 60]))[0].label).toBe("C major");
   });
 
   it("no notes returns an empty list", () => {
     expect(detectKey([])).toEqual([]);
+  });
+
+  it("the mode is always the rotation of the tonic inside its collection", () => {
+    const candidates = detectKey(seq([...FRA_MARTINO, 60]));
+    expect(candidates.length).toBeGreaterThan(1);
+    for (const c of candidates) {
+      const scale = MODE_INTERVALS.ionian.map((i) => (i + c.collectionRoot) % 12);
+      expect(MODE_ORDER[scale.indexOf(c.tonic)]).toBe(c.mode);
+      expect(c.label).toBe(
+        `${["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][c.tonic]} ${c.mode === "ionian" ? "major" : c.mode === "aeolian" ? "minor" : c.mode}`,
+      );
+    }
+  });
+
+  it("scores are sorted from best to worst", () => {
+    const scores = detectKey(seq([...FRA_MARTINO, 60])).map((c) => c.score);
+    expect([...scores].sort((a, b) => b - a)).toEqual(scores);
   });
 });
 

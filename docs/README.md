@@ -7,14 +7,15 @@ TypeScript + Vite + Basic Pitch. No backend.
 ## Run it
 npm install        # postinstall copies the Basic Pitch model into public/model
 npm run dev        # http://localhost:5173
-npm test           # 17 unit tests
+npm test           # 24 unit tests
 npm run build
 
 ## Where to change what
 | I want to change… | File|
 |---|---|
 | note filtering / merging | src/core/cleanup.ts |
-| key detection profiles | src/core/keyDetection.ts |
+| key detection (collection + tonic) | src/core/keyDetection.ts |
+| the seven modes | src/core/modes.ts |
 | bars, time signature, windowing | src/core/grid.ts |
 | chord choices and weights | src/core/harmony.ts |
 | Viterbi path search | src/core/viterbi.ts |
@@ -30,6 +31,7 @@ Each file in `src/core/` has a short guide in `docs/core/`:
 | `src/core/types.ts` | [docs/core/types.md](core/types.md) |
 | `src/core/cleanup.ts` | [docs/core/cleanup.md](core/cleanup.md) |
 | `src/core/keyDetection.ts` | [docs/core/keyDetection.md](core/keyDetection.md) |
+| `src/core/modes.ts` | [docs/core/modes.md](core/modes.md) |
 | `src/core/grid.ts` | [docs/core/grid.md](core/grid.md) |
 | `src/core/harmony.ts` | [docs/core/harmony.md](core/harmony.md) |
 | `src/core/viterbi.ts` | [docs/core/viterbi.md](core/viterbi.md) |
@@ -37,4 +39,6 @@ Each file in `src/core/` has a short guide in `docs/core/`:
 ## Known limits
 - monophonic input works best
 - metronome clicks picked up by the microphone may skew the key detection
+- key detection is a ranking: within one collection the seven modes share the same notes, so only emphasis (first note, last note, duration) can tell them apart
+- a modal reading is offered only if the melody plays the note that characterises it (B natural for D dorian, F natural for G mixolydian, …)
 - rules for harmonization have to be reviewed 
