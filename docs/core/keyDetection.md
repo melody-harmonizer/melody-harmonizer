@@ -58,6 +58,8 @@ Defaults were tuned on the 180 GuitarSet solo tracks with clean JAMS notes, then
 
 On the 24-track audio subset (transcribed and cleaned notes) full key goes from 9/24 to 12/24. The remaining errors are mostly *right collection, wrong tonic*: of the 99 misses on the 180 clean tracks, 48 have the correct collection and a wrong tonic (40 modal rotations of the same seven notes, 8 relative major/minor), 14 have the right tonic but the wrong collection, and 37 have both wrong.
 
+Measured against the annotation, each cue on its own is right about a third of the time: the melody ends on the tonic in 38% of the tracks, starts on it in 31%, and the tonic carries the largest duration share in 38%. The triad cue is nearly a constant — the triad of the annotated tonic is present in 99.4% of the tracks — so it almost never separates two candidates. The tonic decision is therefore a vote among weak cues, which is why the same seven notes can flip between rotations.
+
 ## How it talks to the other files
 
 - **Imports** `MelodyNote`, `KeyCandidate` from `core/types.ts`, and the mode vocabulary from `core/modes.ts`.
@@ -72,6 +74,7 @@ On the 24-track audio subset (transcribed and cleaned notes) full key goes from 
 - A melody in harmonic minor has one note outside every major collection. The gate tolerates it while it stays under 7.5% of the duration, which is the case for a single raised 7th.
 - C major and A minor are not "the same answer": same notes, different home, and the chords differ. The interface offers both and lets the user decide.
 - **Dataset labels vs solo mode.** GuitarSet's `key_mode` labels the tune/progression, not the improvised solo. A solo over C major that insists on E phrygian is labelled C major; the detector may return E phrygian. On the 180 clean tracks this is the largest single error class (40 of 99 misses), so part of the strict full-key gap is a label mismatch rather than a wrong collection.
+- **The solos are chromatic.** Only 19 of the 180 tracks have every note inside the labelled collection; on the misses an average 19.5% of the duration sits outside it. The extra notes are not noise: they cluster on the flattened 3rd (30% of the chromatic duration), the major 6th (26%), the 4th (13%) and the flattened 7th (11%) — blues colour and modal mixture. A melody with the flat 7th fits the subdominant major scale exactly, so the collection stage can be "wrong" while still describing the notes correctly.
 
 ## Tests
 
