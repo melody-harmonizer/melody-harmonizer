@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Melody Harmonizer — project description</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm 10mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  .eyebrow { font-size: 7.4pt; letter-spacing: .09em; text-transform: uppercase; color: #64748b; margin: 0 0 1.4mm; }
+  h1 { font-size: 21pt; margin: 0 0 1.5mm; letter-spacing: -0.01em; }
+  .sub { font-size: 9pt; color: #475569; margin: 0; line-height: 1.45; }
+  a { color: #1d4ed8; text-decoration: none; }
+
+  h2 { font-size: 13.2pt; margin: 6.2mm 0 2.1mm; }
+  h2 .n { color: #94a3b8; margin-right: 1.6mm; font-weight: 600; }
+  p.body { font-size: 9.9pt; line-height: 1.5; margin: 0 0 2.4mm; color: #1e293b; }
+  p.body b { color: #0f172a; }
+
+  .note {
+    background: #fffbeb; border-left: 1.8pt solid #d97706; border-radius: 1.2mm;
+    padding: 2.4mm 3mm; font-size: 9.7pt; line-height: 1.42; margin: 0 0 2.4mm; color: #1e293b;
+  }
+  .note b { color: #92400e; }
+
+  .oneline {
+    background: #f1f5f9; border-left: 1.8pt solid #2563eb; border-radius: 1.2mm;
+    padding: 2.4mm 3mm; font-size: 9.9pt; line-height: 1.45; margin: 0 0 2.9mm; color: #0f172a;
+  }
+  .oneline b { color: #1d4ed8; }
+
+  ul.tight { margin: 0; padding-left: 4.6mm; }
+  ul.tight li { font-size: 9.7pt; line-height: 1.46; margin-bottom: 1.7mm; color: #1e293b; }
+  ul.tight li b { color: #0f172a; }
+
+  .cols { display: flex; gap: 8mm; align-items: flex-start; }
+  .diagram-col { flex: 0 0 45%; }
+  .steps-col { flex: 1; }
+  svg.compact { width: 100%; height: auto; display: block; }
+  .mini { font-size: 8.9pt; color: #64748b; margin: 0 0 2.4mm; font-style: italic; }
+
+  ol.steps { margin: 0; padding-left: 4.4mm; }
+  ol.steps li { font-size: 9.5pt; line-height: 1.46; color: #1e293b; margin-bottom: 2.6mm; }
+  ol.steps li b { color: #0f172a; }
+
+  .foot { position: fixed; bottom: 0; font-size: 7.2pt; color: #94a3b8; }
+
+  .shot { display: block; width: 148mm; height: auto; margin: 3mm auto 1.5mm; border: 0.6pt solid #334155; border-radius: 2mm; }
+  .cap { font-size: 8.5pt; color: #64748b; text-align: center; line-height: 1.42; margin: 0 0 4.5mm; }
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4mm 7mm; margin-top: 1mm; }
+  .notes-grid div { font-size: 9.3pt; line-height: 1.44; color: #1e293b; border-left: 1.5pt solid #cbd5e1; padding-left: 2.8mm; }
+  .notes-grid b { color: #0f172a; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <p class="eyebrow">Politecnico di Milano · MSc in Music and Acoustic Engineering</p>
+  <h1>Melody Harmonizer — project description</h1>
+  <p class="sub">
+    Advanced Coding Tools and Methodologies · A.Y. 2026/2027
+  </p>
+
+  <h2><span class="n">1</span>The idea</h2>
+  <p class="body">
+    Harmonizing a melody by ear requires knowing its key, its scale and the chords that fit each bar.
+    <b>Melody Harmonizer</b> is a browser application, designed for simple monophonic melodies in a pop-music
+    context, that automates the path: the user sings or uploads a melody, the app detects key and mode, proposes a
+    chord for every bar and lets the user listen to melody and chords together.
+  </p>
+  <div class="note">
+    <b>Current stage.</b> Everything runs on the user's machine (no backend).
+    <b>The audio engine will be moved to Python in a later version.</b>
+  </div>
+  <div class="oneline">
+    <b>In one line:</b> melody → key and mode → a chord or two chords per bar chosen globally with Viterbi → listen and compare alternatives.
+  </div>
+
+  <h2><span class="n">2</span>How it works</h2>
+
+  <div class="cols">
+    <div class="diagram-col">
+      <svg class="compact" viewBox="0 0 440 600" xmlns="http://www.w3.org/2000/svg" role="img"
+           aria-label="Block diagram of the Melody Harmonizer pipeline">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+          </marker>
+          <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5"
+                  markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <style>
+          .bx { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.4; }
+          .bx.accent { stroke: #64748b; }
+          .tt { font: 600 15.5px "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #0f172a; }
+          .d { fill: none; stroke: #475569; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+          .c { fill: none; stroke: #2563eb; stroke-width: 1.4; stroke-dasharray: 5 3.5;
+               stroke-linecap: round; stroke-linejoin: round; }
+        </style>
+
+        <!-- row 1 -->
+        <rect class="bx" x="10"  y="10" width="120" height="38" rx="7"/>
+        <text class="tt" x="24" y="34">metronome.ts</text>
+
+        <rect class="bx" x="160" y="10" width="120" height="38" rx="7"/>
+        <text class="tt" x="174" y="34">recorder.ts</text>
+
+        <rect class="bx" x="310" y="10" width="120" height="38" rx="7"/>
+        <text class="tt" x="324" y="34">audio file</text>
+
+        <!-- row 2 -->
+        <rect class="bx" x="160" y="78" width="120" height="38" rx="7"/>
+        <text class="tt" x="174" y="102">decode.ts</text>
+
+        <!-- row 3 -->
+        <rect class="bx" x="160" y="146" width="120" height="38" rx="7"/>
+        <text class="tt" x="170" y="170">transcriber.ts</text>
+
+        <!-- row 4 -->
+        <rect class="bx" x="160" y="214" width="120" height="38" rx="7"/>
+        <text class="tt" x="174" y="238">cleanup.ts</text>
+
+        <!-- row 5 -->
+        <rect class="bx" x="40"  y="282" width="130" height="38" rx="7"/>
+        <text class="tt" x="54" y="306">grid.ts</text>
+
+        <rect class="bx" x="260" y="282" width="140" height="38" rx="7"/>
+        <text class="tt" x="272" y="306">keyDetection.ts</text>
+
+        <!-- row 6 -->
+        <rect class="bx accent" x="80"  y="350" width="120" height="38" rx="7"/>
+        <text class="tt" x="94" y="374">harmony.ts</text>
+
+        <rect class="bx accent" x="240" y="350" width="120" height="38" rx="7"/>
+        <text class="tt" x="254" y="374">viterbi.ts</text>
+
+        <!-- row 7 -->
+        <rect class="bx accent" x="155" y="418" width="130" height="38" rx="7"/>
+        <text class="tt" x="169" y="442">main.ts</text>
+
+        <!-- row 8 -->
+        <rect class="bx" x="40"  y="486" width="130" height="38" rx="7"/>
+        <text class="tt" x="54" y="510">pianoRoll.ts</text>
+
+        <rect class="bx" x="270" y="486" width="130" height="38" rx="7"/>
+        <text class="tt" x="284" y="510">playback.ts</text>
+
+        <!-- edges -->
+        <path class="d" d="M220 48 V78" marker-end="url(#a)"/>
+        <path class="d" d="M370 48 V64 H220"/>
+        <path class="d" d="M220 116 V146" marker-end="url(#a)"/>
+        <path class="d" d="M220 184 V214" marker-end="url(#a)"/>
+
+        <path class="d" d="M220 252 V262"/>
+        <path class="d" d="M105 262 H330"/>
+        <path class="d" d="M105 262 V282" marker-end="url(#a)"/>
+        <path class="d" d="M330 262 V282" marker-end="url(#a)"/>
+
+        <path class="d" d="M105 320 V336 H140 V350" marker-end="url(#a)"/>
+        <path class="d" d="M330 320 V336 H140"/>
+        <path class="d" d="M200 369 H240" marker-start="url(#a)" marker-end="url(#a)"/>
+
+        <path class="d" d="M140 388 V400 H220 V418" marker-end="url(#a)"/>
+        <path class="d" d="M300 388 V400 H220"/>
+        <path class="d" d="M220 456 V470 H105 V486" marker-end="url(#a)"/>
+        <path class="d" d="M220 470 H335 V486" marker-end="url(#a)"/>
+
+        <!-- control: count-in offset -->
+        <path class="c" d="M70 48 V264 H28 V301 H40" marker-end="url(#ab)"/>
+      </svg>
+    </div>
+
+    <div class="steps-col">
+      <p class="mini">The pipeline as it works today, entirely in the browser.</p>
+      <ol class="steps">
+        <li><b>Capture or load.</b> Microphone or audio file: the input is captured and decoded.</li>
+        <li><b>Transcribe.</b> The audio is turned into notes and reduced to a monophonic melody.</li>
+        <li><b>Detect key.</b> The melody determines the key and the mode.</li>
+        <li><b>Place on the grid.</b> The melody is aligned to the bars, defined by tempo and metre.</li>
+        <li><b>Choose the chords.</b> Key and bars determine one diatonic chord per bar; the sequence is
+            chosen as a whole, with alternatives for each bar.</li>
+        <li><b>Show and play.</b> The progression is displayed and played back; in a later version the
+            synthesis will be performed in Python.</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="foot">Melody Harmonizer · project description · 1 / 2</p>
+</section>
+
+<section class="page">
+  <h2 style="margin-top:0"><span class="n">3</span>The application</h2>
+  <p class="body">
+    The interface as it looks today: a recorded or uploaded melody is transcribed and aligned to the grid,
+    the key candidates are ranked with their reasons, and a chord is proposed for every window.
+  </p>
+
+  <img class="shot" src="assets/harmonizer-screenshot.png"
+       alt="Screenshot of the Melody Harmonizer interface: piano roll with chords, most likely keys and harmonisation controls">
+
+  <p class="cap">
+    <b>Fig. 1</b> — The app on a recorded melody in D major: notes and one chord per window on the piano roll,
+    ranked key candidates, and harmonisation controls.
+  </p>
+
+  <p class="foot">Melody Harmonizer · project description · 2 / 2</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,2104 @@
+{
+  "generatedAt": "2026-12-22T16:32:33.237Z",
+  "weights": {
+    "before": {
+      "endingWeight": 2
+    },
+    "after": {
+      "endingWeight": 1
+    }
+  },
+  "sets": {
+    "targeted": {
+      "files": [
+        "00_Jazz2-187-F#_solo_mic.wav",
+        "01_BN3-119-G_solo_mic.wav",
+        "01_Funk2-119-G_solo_mic.wav",
+        "02_BN2-166-Ab_solo_mic.wav",
+        "02_Jazz3-137-Eb_solo_mic.wav",
+        "03_BN3-119-G_solo_mic.wav",
+        "04_SS1-100-C#_solo_mic.wav"
+      ],
+      "rows": [
+        {
+          "file": "00_Jazz2-187-F#_solo_mic.wav",
+          "expectedKeyName": "F#",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 9,
+          "expectedTonic": 6,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 100,
+            "raw": 139,
+            "cleaned": 45
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "C♯ minor",
+                "collectionRoot": 4,
+                "tonic": 1,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "A major",
+                "collectionRoot": 9,
+                "tonic": 9,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "A major",
+                "collectionRoot": 9,
+                "tonic": 9,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "01_BN3-119-G_solo_mic.wav",
+          "expectedKeyName": "G",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 7,
+          "expectedTonic": 7,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 89,
+            "raw": 111,
+            "cleaned": 67
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "D major",
+                "collectionRoot": 2,
+                "tonic": 2,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "G major",
+                "collectionRoot": 7,
+                "tonic": 7,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "G major",
+                "collectionRoot": 7,
+                "tonic": 7,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "G major",
+                "collectionRoot": 7,
+                "tonic": 7,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "D dorian",
+                "collectionRoot": 0,
+                "tonic": 2,
+                "mode": "dorian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D dorian",
+                "collectionRoot": 0,
+                "tonic": 2,
+                "mode": "dorian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "01_Funk2-119-G_solo_mic.wav",
+          "expectedKeyName": "G",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 10,
+          "expectedTonic": 7,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 137,
+            "raw": 175,
+            "cleaned": 88
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "G minor",
+                "collectionRoot": 10,
+                "tonic": 7,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C minor",
+                "collectionRoot": 3,
+                "tonic": 0,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "A locrian",
+                "collectionRoot": 10,
+                "tonic": 9,
+                "mode": "locrian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "G locrian",
+                "collectionRoot": 8,
+                "tonic": 7,
+                "mode": "locrian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "G minor",
+                "collectionRoot": 10,
+                "tonic": 7,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C minor",
+                "collectionRoot": 3,
+                "tonic": 0,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "02_BN2-166-Ab_solo_mic.wav",
+          "expectedKeyName": "Ab",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 11,
+          "expectedTonic": 8,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 59,
+            "raw": 82,
+            "cleaned": 45
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "C♯ mixolydian",
+                "collectionRoot": 6,
+                "tonic": 1,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "A♭ minor",
+                "collectionRoot": 11,
+                "tonic": 8,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "A lydian",
+                "collectionRoot": 4,
+                "tonic": 9,
+                "mode": "lydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ dorian",
+                "collectionRoot": 11,
+                "tonic": 1,
+                "mode": "dorian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "C♯ mixolydian",
+                "collectionRoot": 6,
+                "tonic": 1,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "A♭ minor",
+                "collectionRoot": 11,
+                "tonic": 8,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "02_Jazz3-137-Eb_solo_mic.wav",
+          "expectedKeyName": "Eb",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 3,
+          "expectedTonic": 3,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 88,
+            "raw": 106,
+            "cleaned": 84
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F dorian",
+                "collectionRoot": 3,
+                "tonic": 5,
+                "mode": "dorian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "E♭ major",
+                "collectionRoot": 3,
+                "tonic": 3,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "E♭ major",
+                "collectionRoot": 3,
+                "tonic": 3,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "E♭ major",
+                "collectionRoot": 3,
+                "tonic": 3,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "F dorian",
+                "collectionRoot": 3,
+                "tonic": 5,
+                "mode": "dorian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "E♭ major",
+                "collectionRoot": 3,
+                "tonic": 3,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "03_BN3-119-G_solo_mic.wav",
+          "expectedKeyName": "G",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 7,
+          "expectedTonic": 7,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 79,
+            "raw": 110,
+            "cleaned": 78
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F♯ locrian",
+                "collectionRoot": 7,
+                "tonic": 6,
+                "mode": "locrian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "G major",
+                "collectionRoot": 7,
+                "tonic": 7,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "D mixolydian",
+                "collectionRoot": 7,
+                "tonic": 2,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D mixolydian",
+                "collectionRoot": 7,
+                "tonic": 2,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "G major",
+                "collectionRoot": 7,
+                "tonic": 7,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "04_SS1-100-C#_solo_mic.wav",
+          "expectedKeyName": "C#",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 1,
+          "expectedTonic": 1,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 71,
+            "raw": 91,
+            "cleaned": 63
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "C locrian",
+                "collectionRoot": 1,
+                "tonic": 0,
+                "mode": "locrian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "B lydian",
+                "collectionRoot": 6,
+                "tonic": 11,
+                "mode": "lydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "standard": {
+      "files": [
+        "00_Jazz1-200-B_solo_mic.wav",
+        "01_Jazz2-187-F#_solo_mic.wav",
+        "02_BN1-147-Gb_solo_mic.wav",
+        "03_BN2-166-Ab_solo_mic.wav",
+        "04_Rock1-130-A_solo_mic.wav",
+        "05_Rock2-142-D_solo_mic.wav",
+        "00_Jazz1-130-D_solo_mic.wav",
+        "01_BN2-131-B_solo_mic.wav"
+      ],
+      "rows": [
+        {
+          "file": "00_Jazz1-200-B_solo_mic.wav",
+          "expectedKeyName": "B",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 11,
+          "expectedTonic": 11,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 53,
+            "raw": 74,
+            "cleaned": 25
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F♯ dorian",
+                "collectionRoot": 4,
+                "tonic": 6,
+                "mode": "dorian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F♯ dorian",
+                "collectionRoot": 4,
+                "tonic": 6,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "B dorian",
+                "collectionRoot": 9,
+                "tonic": 11,
+                "mode": "dorian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "B dorian",
+                "collectionRoot": 9,
+                "tonic": 11,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": false
+              }
+            }
+          }
+        },
+        {
+          "file": "01_Jazz2-187-F#_solo_mic.wav",
+          "expectedKeyName": "F#",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 9,
+          "expectedTonic": 6,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 128,
+            "raw": 147,
+            "cleaned": 77
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "A mixolydian",
+                "collectionRoot": 2,
+                "tonic": 9,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "A mixolydian",
+                "collectionRoot": 2,
+                "tonic": 9,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "F♯ phrygian",
+                "collectionRoot": 2,
+                "tonic": 6,
+                "mode": "phrygian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F♯ phrygian",
+                "collectionRoot": 2,
+                "tonic": 6,
+                "mode": "phrygian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "02_BN1-147-Gb_solo_mic.wav",
+          "expectedKeyName": "Gb",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 6,
+          "expectedTonic": 6,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 44,
+            "raw": 56,
+            "cleaned": 36
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "A♭ mixolydian",
+                "collectionRoot": 1,
+                "tonic": 8,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B♭ minor",
+                "collectionRoot": 1,
+                "tonic": 10,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "03_BN2-166-Ab_solo_mic.wav",
+          "expectedKeyName": "Ab",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 11,
+          "expectedTonic": 8,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 76,
+            "raw": 92,
+            "cleaned": 74
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "04_Rock1-130-A_solo_mic.wav",
+          "expectedKeyName": "A",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 9,
+          "expectedTonic": 9,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 94,
+            "raw": 118,
+            "cleaned": 68
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "C lydian",
+                "collectionRoot": 7,
+                "tonic": 0,
+                "mode": "lydian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            }
+          }
+        },
+        {
+          "file": "05_Rock2-142-D_solo_mic.wav",
+          "expectedKeyName": "D",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 5,
+          "expectedTonic": 2,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 86,
+            "raw": 99,
+            "cleaned": 76
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "D minor",
+                "collectionRoot": 5,
+                "tonic": 2,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D minor",
+                "collectionRoot": 5,
+                "tonic": 2,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "B♭ lydian",
+                "collectionRoot": 5,
+                "tonic": 10,
+                "mode": "lydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D minor",
+                "collectionRoot": 5,
+                "tonic": 2,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "D minor",
+                "collectionRoot": 5,
+                "tonic": 2,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D minor",
+                "collectionRoot": 5,
+                "tonic": 2,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "00_Jazz1-130-D_solo_mic.wav",
+          "expectedKeyName": "D",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 2,
+          "expectedTonic": 2,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 57,
+            "raw": 130,
+            "cleaned": 52
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "D major",
+                "collectionRoot": 2,
+                "tonic": 2,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D major",
+                "collectionRoot": 2,
+                "tonic": 2,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "A mixolydian",
+                "collectionRoot": 2,
+                "tonic": 9,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "A mixolydian",
+                "collectionRoot": 2,
+                "tonic": 9,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "D major",
+                "collectionRoot": 2,
+                "tonic": 2,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D major",
+                "collectionRoot": 2,
+                "tonic": 2,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            }
+          }
+        },
+        {
+          "file": "01_BN2-131-B_solo_mic.wav",
+          "expectedKeyName": "B",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 2,
+          "expectedTonic": 11,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 105,
+            "raw": 149,
+            "cleaned": 87
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": true
+              }
+            },
+            "cleaned": {
+              "before": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "clean": {
+          "before": {
+            "collectionTop1": 5,
+            "collectionTop3": 7,
+            "fullKey": 4,
+            "tonic": 5,
+            "mode": 4
+          },
+          "after": {
+            "collectionTop1": 5,
+            "collectionTop3": 6,
+            "fullKey": 4,
+            "tonic": 5,
+            "mode": 4
+          }
+        },
+        "raw": {
+          "before": {
+            "collectionTop1": 3,
+            "collectionTop3": 6,
+            "fullKey": 0,
+            "tonic": 2,
+            "mode": 1
+          },
+          "after": {
+            "collectionTop1": 3,
+            "collectionTop3": 6,
+            "fullKey": 1,
+            "tonic": 3,
+            "mode": 2
+          }
+        },
+        "cleaned": {
+          "before": {
+            "collectionTop1": 4,
+            "collectionTop3": 6,
+            "fullKey": 3,
+            "tonic": 4,
+            "mode": 4
+          },
+          "after": {
+            "collectionTop1": 4,
+            "collectionTop3": 6,
+            "fullKey": 3,
+            "tonic": 5,
+            "mode": 4
+          }
+        }
+      }
+    },
+    "triple": {
+      "files": [
+        "00_Jazz1-200-B_solo_mic.wav",
+        "01_Jazz2-187-F#_solo_mic.wav",
+        "02_BN1-147-Gb_solo_mic.wav",
+        "03_BN2-166-Ab_solo_mic.wav",
+        "04_Rock1-130-A_solo_mic.wav",
+        "05_Rock2-142-D_solo_mic.wav",
+        "00_Jazz1-130-D_solo_mic.wav",
+        "01_BN2-131-B_solo_mic.wav",
+        "02_BN1-129-Eb_solo_mic.wav",
+        "03_Funk2-119-G_solo_mic.wav",
+        "04_BN3-154-E_solo_mic.wav",
+        "05_Jazz2-110-Bb_solo_mic.wav",
+        "00_Funk1-114-Ab_solo_mic.wav",
+        "01_Funk2-108-Eb_solo_mic.wav",
+        "02_Jazz3-150-C_solo_mic.wav",
+        "03_SS2-88-F_solo_mic.wav",
+        "04_SS1-100-C#_solo_mic.wav",
+        "05_BN3-119-G_solo_mic.wav",
+        "00_Rock3-117-Bb_solo_mic.wav",
+        "01_Jazz1-200-B_solo_mic.wav",
+        "02_Jazz2-187-F#_solo_mic.wav",
+        "03_BN1-147-Gb_solo_mic.wav",
+        "04_BN2-166-Ab_solo_mic.wav",
+        "05_Rock1-130-A_solo_mic.wav"
+      ],
+      "rows": [
+        {
+          "file": "00_Jazz1-200-B_solo_mic.wav",
+          "expectedKeyName": "B",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 11,
+          "expectedTonic": 11,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 53,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F♯ dorian",
+                "collectionRoot": 4,
+                "tonic": 6,
+                "mode": "dorian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F♯ dorian",
+                "collectionRoot": 4,
+                "tonic": 6,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "01_Jazz2-187-F#_solo_mic.wav",
+          "expectedKeyName": "F#",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 9,
+          "expectedTonic": 6,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 128,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "02_BN1-147-Gb_solo_mic.wav",
+          "expectedKeyName": "Gb",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 6,
+          "expectedTonic": 6,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 44,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "A♭ mixolydian",
+                "collectionRoot": 1,
+                "tonic": 8,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B♭ minor",
+                "collectionRoot": 1,
+                "tonic": 10,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "03_BN2-166-Ab_solo_mic.wav",
+          "expectedKeyName": "Ab",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 11,
+          "expectedTonic": 8,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 76,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B major",
+                "collectionRoot": 11,
+                "tonic": 11,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "04_Rock1-130-A_solo_mic.wav",
+          "expectedKeyName": "A",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 9,
+          "expectedTonic": 9,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 94,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "A dorian",
+                "collectionRoot": 7,
+                "tonic": 9,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "05_Rock2-142-D_solo_mic.wav",
+          "expectedKeyName": "D",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 5,
+          "expectedTonic": 2,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 86,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "D minor",
+                "collectionRoot": 5,
+                "tonic": 2,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D minor",
+                "collectionRoot": 5,
+                "tonic": 2,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "00_Jazz1-130-D_solo_mic.wav",
+          "expectedKeyName": "D",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 2,
+          "expectedTonic": 2,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 57,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "D major",
+                "collectionRoot": 2,
+                "tonic": 2,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "D major",
+                "collectionRoot": 2,
+                "tonic": 2,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "01_BN2-131-B_solo_mic.wav",
+          "expectedKeyName": "B",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 2,
+          "expectedTonic": 11,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 105,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "02_BN1-129-Eb_solo_mic.wav",
+          "expectedKeyName": "Eb",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 3,
+          "expectedTonic": 3,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 57,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "E♭ major",
+                "collectionRoot": 3,
+                "tonic": 3,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "E♭ major",
+                "collectionRoot": 3,
+                "tonic": 3,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "03_Funk2-119-G_solo_mic.wav",
+          "expectedKeyName": "G",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 10,
+          "expectedTonic": 7,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 106,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F mixolydian",
+                "collectionRoot": 10,
+                "tonic": 5,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F mixolydian",
+                "collectionRoot": 10,
+                "tonic": 5,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "04_BN3-154-E_solo_mic.wav",
+          "expectedKeyName": "E",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 4,
+          "expectedTonic": 4,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 84,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B mixolydian",
+                "collectionRoot": 4,
+                "tonic": 11,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B mixolydian",
+                "collectionRoot": 4,
+                "tonic": 11,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "05_Jazz2-110-Bb_solo_mic.wav",
+          "expectedKeyName": "Bb",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 1,
+          "expectedTonic": 10,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 103,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B♭ minor",
+                "collectionRoot": 1,
+                "tonic": 10,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B♭ minor",
+                "collectionRoot": 1,
+                "tonic": 10,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "00_Funk1-114-Ab_solo_mic.wav",
+          "expectedKeyName": "Ab",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 8,
+          "expectedTonic": 8,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 58,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": false
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "01_Funk2-108-Eb_solo_mic.wav",
+          "expectedKeyName": "Eb",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 6,
+          "expectedTonic": 3,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 191,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "E♭ minor",
+                "collectionRoot": 6,
+                "tonic": 3,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "E♭ minor",
+                "collectionRoot": 6,
+                "tonic": 3,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "02_Jazz3-150-C_solo_mic.wav",
+          "expectedKeyName": "C",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 0,
+          "expectedTonic": 0,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 73,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B locrian",
+                "collectionRoot": 0,
+                "tonic": 11,
+                "mode": "locrian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B locrian",
+                "collectionRoot": 0,
+                "tonic": 11,
+                "mode": "locrian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "03_SS2-88-F_solo_mic.wav",
+          "expectedKeyName": "F",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 8,
+          "expectedTonic": 5,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 98,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F minor",
+                "collectionRoot": 8,
+                "tonic": 5,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F minor",
+                "collectionRoot": 8,
+                "tonic": 5,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "04_SS1-100-C#_solo_mic.wav",
+          "expectedKeyName": "C#",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 1,
+          "expectedTonic": 1,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 71,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "C locrian",
+                "collectionRoot": 1,
+                "tonic": 0,
+                "mode": "locrian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "05_BN3-119-G_solo_mic.wav",
+          "expectedKeyName": "G",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 7,
+          "expectedTonic": 7,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 62,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B minor",
+                "collectionRoot": 2,
+                "tonic": 11,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "00_Rock3-117-Bb_solo_mic.wav",
+          "expectedKeyName": "Bb",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 10,
+          "expectedTonic": 10,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 159,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F mixolydian",
+                "collectionRoot": 10,
+                "tonic": 5,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "F mixolydian",
+                "collectionRoot": 10,
+                "tonic": 5,
+                "mode": "mixolydian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "01_Jazz1-200-B_solo_mic.wav",
+          "expectedKeyName": "B",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 11,
+          "expectedTonic": 11,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 84,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "F♯ locrian",
+                "collectionRoot": 7,
+                "tonic": 6,
+                "mode": "locrian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "F♯ locrian",
+                "collectionRoot": 7,
+                "tonic": 6,
+                "mode": "locrian",
+                "collectionTop3": false
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "02_Jazz2-187-F#_solo_mic.wav",
+          "expectedKeyName": "F#",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 9,
+          "expectedTonic": 6,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 55,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "C♯ minor",
+                "collectionRoot": 4,
+                "tonic": 1,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "C♯ minor",
+                "collectionRoot": 4,
+                "tonic": 1,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "03_BN1-147-Gb_solo_mic.wav",
+          "expectedKeyName": "Gb",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 6,
+          "expectedTonic": 6,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 64,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "B♭ minor",
+                "collectionRoot": 1,
+                "tonic": 10,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "B♭ minor",
+                "collectionRoot": 1,
+                "tonic": 10,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "04_BN2-166-Ab_solo_mic.wav",
+          "expectedKeyName": "Ab",
+          "expectedModeName": "minor",
+          "expectedCollectionRoot": 11,
+          "expectedTonic": 8,
+          "expectedMode": "aeolian",
+          "notes": {
+            "clean": 48,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "A♭ minor",
+                "collectionRoot": 11,
+                "tonic": 8,
+                "mode": "aeolian",
+                "collectionTop3": true
+              },
+              "after": {
+                "label": "A♭ minor",
+                "collectionRoot": 11,
+                "tonic": 8,
+                "mode": "aeolian",
+                "collectionTop3": true
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        },
+        {
+          "file": "05_Rock1-130-A_solo_mic.wav",
+          "expectedKeyName": "A",
+          "expectedModeName": "major",
+          "expectedCollectionRoot": 9,
+          "expectedTonic": 9,
+          "expectedMode": "ionian",
+          "notes": {
+            "clean": 60,
+            "raw": 0,
+            "cleaned": 0
+          },
+          "detections": {
+            "clean": {
+              "before": {
+                "label": "E dorian",
+                "collectionRoot": 2,
+                "tonic": 4,
+                "mode": "dorian",
+                "collectionTop3": false
+              },
+              "after": {
+                "label": "E dorian",
+                "collectionRoot": 2,
+                "tonic": 4,
+                "mode": "dorian",
+                "collectionTop3": false
+              }
+            },
+            "raw": {
+              "before": null,
+              "after": null
+            },
+            "cleaned": {
+              "before": null,
+              "after": null
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "clean": {
+          "before": {
+            "collectionTop1": 15,
+            "collectionTop3": 21,
+            "fullKey": 9,
+            "tonic": 10,
+            "mode": 11
+          },
+          "after": {
+            "collectionTop1": 15,
+            "collectionTop3": 19,
+            "fullKey": 10,
+            "tonic": 11,
+            "mode": 12
+          }
+        }
+      }
+    },
+    "full": {
+      "tracks": 180,
+      "metrics": {
+        "clean": {
+          "before": {
+            "collectionTop1": 125,
+            "collectionTop3": 148,
+            "fullKey": 58,
+            "tonic": 72,
+            "mode": 69
+          },
+          "after": {
+            "collectionTop1": 127,
+            "collectionTop3": 146,
+            "fullKey": 63,
+            "tonic": 80,
+            "mode": 74
+          }
+        }
+      }
+    }
+  },
+  "targetedMetrics": {
+    "clean": {
+      "before": {
+        "collectionTop1": 4,
+        "collectionTop3": 7,
+        "fullKey": 1,
+        "tonic": 1,
+        "mode": 3
+      },
+      "after": {
+        "collectionTop1": 6,
+        "collectionTop3": 7,
+        "fullKey": 6,
+        "tonic": 6,
+        "mode": 7
+      }
+    },
+    "raw": {
+      "before": {
+        "collectionTop1": 6,
+        "collectionTop3": 7,
+        "fullKey": 3,
+        "tonic": 3,
+        "mode": 3
+      },
+      "after": {
+        "collectionTop1": 6,
+        "collectionTop3": 7,
+        "fullKey": 3,
+        "tonic": 4,
+        "mode": 3
+      }
+    },
+    "cleaned": {
+      "before": {
+        "collectionTop1": 3,
+        "collectionTop3": 7,
+        "fullKey": 1,
+        "tonic": 1,
+        "mode": 2
+      },
+      "after": {
+        "collectionTop1": 5,
+        "collectionTop3": 7,
+        "fullKey": 5,
+        "tonic": 5,
+        "mode": 6
+      }
+    }
+  },
+  "collectionLabels": {
+    "0": "C major collection",
+    "1": "C♯/D♭ major collection",
+    "2": "D major collection",
+    "3": "D♯/E♭ major collection",
+    "4": "E major collection",
+    "5": "F major collection",
+    "6": "F♯/G♭ major collection",
+    "7": "G major collection",
+    "8": "G♯/A♭ major collection",
+    "9": "A major collection",
+    "10": "A♯/B♭ major collection",
+    "11": "B major collection"
+  }
+}

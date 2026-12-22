@@ -30,6 +30,12 @@ export interface KeyDetectionOptions {
   endingWeight: number;
   /** Weight of the cue "the melody starts on this note". */
   firstWeight: number;
+  /**
+   * When the melody starts on the relative major of its final note, the first
+   * note is ambiguous: C ... A reads as A minor, not C major. With this on, the
+   * "starts on" cue is ignored for that tonic.
+   */
+  relativeMajorGuard: boolean;
   /** Weight of the cue "this note carries a large share of the duration". */
   durationWeight: number;
   /** Weight of the cue "the diatonic triad of this note is fully present". */
@@ -48,9 +54,10 @@ export interface KeyDetectionOptions {
 }
 
 export const DEFAULT_KEY_OPTIONS: KeyDetectionOptions = {
-  endingWeight: 2,
-  firstWeight: 0.8,
-  durationWeight: 1.2,
+  endingWeight: 1,
+  firstWeight: 1,
+  relativeMajorGuard: true,
+  durationWeight: 0.6,
   triadWeight: 0.8,
   collectionWeight: 3,
   collectionGate: 0.15,
@@ -114,8 +121,13 @@ function tonicEvidence(
     reasons.push(`ends on ${name}`);
   }
   if (p.first === tonic) {
-    score += o.firstWeight;
-    reasons.push(`starts on ${name}`);
+    // A melody that starts on the relative major of its final note is
+    // ambiguous: "C ... A" is usually A minor, not C major.
+    const ambiguous = o.relativeMajorGuard && p.last === (tonic + 9) % 12;
+    if (!ambiguous) {
+      score += o.firstWeight;
+      reasons.push(`starts on ${name}`);
+    }
   }
 
   const share = p.total > 0 ? p.weight[tonic] / p.total : 0;
