@@ -19,6 +19,9 @@ Print-only: they never fail the build and are not part of CI.
 | `npm run benchmark:oracle` | upper bound when the notes come from JAMS instead of the transcriber |
 | `npm run benchmark:tune` | weight sweep on the clean GuitarSet tracks |
 | `npm run benchmark:diff` | per-track diff between two weight configurations |
+| `npm run benchmark:final` | full metrics of the tuned defaults on the 180 clean tracks |
+| `npm run benchmark:subset24` | clean notes vs transcribed notes on a 24-track subset |
+| `npm run benchmark:audio` | key detection on notes coming from the transcriber |
 | `npm run dataset:modal` | generates 180 synthetic modal melodies (local, not versioned) |
 | `npm run benchmark:modal` | key detection on those melodies, all seven modes |
 
