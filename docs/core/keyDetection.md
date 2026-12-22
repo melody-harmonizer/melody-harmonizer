@@ -13,14 +13,50 @@ The previous implementation used one Pearson correlation against the Temperley/K
 - **`detectKey(notes, options)`**
   1. *Collection*: for each of the 12 major scales, `fit = (inside − outside) / total` on the duration-weighted histogram. Collections more than `collectionGate` (0.15) below the best are dropped — harmonising in a scale that does not contain the melody would put wrong notes under it.
   2. *Tonic*: for each of the 7 degrees of a surviving collection, a score from independent cues:
-     - the melody **ends** on it (`endingWeight` 2) — the strongest cue in tonal melodies;
-     - the melody **starts** on it (`firstWeight` 0.8);
-     - **duration share** (`durationWeight` 1.2, the full share is worth 1.2);
+     - the melody **ends** on it (`endingWeight` 1);
+     - the melody **starts** on it (`firstWeight` 1), unless the start is the relative major of the last note (`relativeMajorGuard`, see below);
+     - **duration share** (`durationWeight` 0.6, the full share is worth 0.6);
      - its **diatonic triad** is fully present (`triadWeight` 0.8).
   3. `score = collectionWeight × fit + cues + tonalBonus` (0.1 for ionian and aeolian). Ties go to the tonal reading.
 - **`CHARACTERISTIC_DEGREE`** — the note that tells a mode apart from its closest tonal reading: major 6th for dorian, flat 2nd for phrygian, augmented 4th for lydian, flat 7th for mixolydian, flat 5th for locrian. **If the melody never plays it, the mode is not returned at all.** Without this filter a melody that simply avoids its 7th degree would be "compatible" with ionian, mixolydian and dorian at once.
 - **`PITCH_CLASS_NAMES`** — the note names used both in key labels and in chord names.
-- **`DEFAULT_KEY_OPTIONS`** — the weights above; the settings panel was removed, so they are not exposed in the interface.
+- **`DEFAULT_KEY_OPTIONS`** — the weights above, with `relativeMajorGuard` on by default; the settings panel was removed, so they are not exposed in the interface.
+
+## The relative major guard
+
+The relative major and the relative minor share the same seven notes. A melody that opens on the relative major of its final note (`C … A`) is therefore ambiguous: the opening note is not evidence for C major, while the final note is the stronger cue for A minor. With `firstWeight` equal to `endingWeight`, duration and triad can otherwise let C major win the tie.
+
+`relativeMajorGuard` (default `true`) suppresses the "starts on" cue for a tonic `t` when the last note is the relative minor of `t`:
+
+```ts
+if (p.first === tonic) {
+  const ambiguous = o.relativeMajorGuard && p.last === (tonic + 9) % 12;
+  if (!ambiguous) {
+    score += o.firstWeight;
+    reasons.push(`starts on ${name}`);
+  }
+}
+```
+
+- `C … A`: for tonic C, `A == (0 + 9) % 12`, so C major loses the start bonus and A minor wins on the ending.
+- `C … G`: the guard does not trigger, C major keeps the start bonus.
+- `A … A`: the guard does not trigger, A minor keeps both cues.
+
+Only the start cue is removed. Duration, triad and collection fit still count, so a genuine C major melody that ends on A can still win on the other cues.
+
+## Tuning
+
+Defaults were tuned on the 180 GuitarSet solo tracks with clean JAMS notes, then checked on a 24-track audio subset (transcriber + cleanup) and on a performer split (players 00–01 / 02–03 / 04–05).
+
+| Metric (180 clean) | `endingWeight` 2 | `endingWeight` 1 | tuned defaults |
+|---|---:|---:|---:|
+| Full key | 32.2% | 35.0% | **45.0%** |
+| Collection top-1 | 69.4% | 70.6% | 71.7% |
+| Collection top-3 | 82.2% | 81.1% | 81.1% |
+| Tonic | 40.0% | 44.4% | 52.8% |
+| Mode | 38.3% | 41.1% | 51.7% |
+
+On the 24-track audio subset (transcribed and cleaned notes) full key goes from 9/24 to 12/24. The remaining errors are mostly *right collection, wrong tonic*: of the 99 misses on the 180 clean tracks, 48 have the correct collection and a wrong tonic (40 modal rotations of the same seven notes, 8 relative major/minor), 14 have the right tonic but the wrong collection, and 37 have both wrong.
 
 ## How it talks to the other files
 
@@ -35,7 +71,10 @@ The previous implementation used one Pearson correlation against the Temperley/K
 - `notes` must be sorted by start time: `profileOf` reads `notes[0]` and `notes[notes.length - 1]` as first and last note. `cleanup.ts` guarantees it.
 - A melody in harmonic minor has one note outside every major collection. The gate tolerates it while it stays under 7.5% of the duration, which is the case for a single raised 7th.
 - C major and A minor are not "the same answer": same notes, different home, and the chords differ. The interface offers both and lets the user decide.
+- **Dataset labels vs solo mode.** GuitarSet's `key_mode` labels the tune/progression, not the improvised solo. A solo over C major that insists on E phrygian is labelled C major; the detector may return E phrygian. On the 180 clean tracks this is the largest single error class (40 of 99 misses), so part of the strict full-key gap is a label mismatch rather than a wrong collection.
 
 ## Tests
 
-`tests/core.test.ts` — C major, the same notes ending on A (→ A minor), D dorian, D aeolian, G mixolydian, C lydian, an arpeggio of the tonic triad, the empty list, plus the invariant that every candidate's mode is the rotation of its tonic inside its collection. `tests/harmony.test.ts` has the end-to-end case: a D minor melody is detected as D minor and harmonised `Dm Gm C Dm`, not in the relative major.
+`tests/core.test.ts` — C major, the same notes ending on A (→ A minor, the relative-major guard case), D dorian, D aeolian, G mixolydian, C lydian, an arpeggio of the tonic triad, the empty list, plus the invariant that every candidate's mode is the rotation of its tonic inside its collection. `tests/harmony.test.ts` has the end-to-end case: a D minor melody is detected as D minor and harmonised `Dm Gm C Dm`, not in the relative major.
+
+The GuitarSet benchmarks live in `benchmarks/` and are not part of `npm test`: they print their results and never fail the build.
