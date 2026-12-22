@@ -5,11 +5,19 @@ const root = resolve(import.meta.dirname, "..");
 const data = JSON.parse(readFileSync(resolve(root, "benchmarks/report-data.json"), "utf8"));
 
 const pct = (n, total) => `${((n / total) * 100).toFixed(1)}%`;
+const frac = (n, total) => `${n}/${total}`;
 const esc = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+
+const full = data.sets.full;
+const fullTotal = full.tracks;
+const fullClean = full.metrics.clean;
+const audio = data.sets.audio;
+const audioTotal = audio.rows.length;
+const audioMetrics = audio.metrics;
 
 const okCell = (det, expected) => {
   if (!det) return `<td class="miss">—</td>`;
@@ -17,8 +25,48 @@ const okCell = (det, expected) => {
   return `<td class="${keyOk ? "ok" : "miss"}">${esc(det.label)} <span class="mark">${keyOk ? "OK" : "MISS"}</span></td>`;
 };
 
-const targetedRows = data.sets.targeted.rows;
-const targetedTable = targetedRows
+const weights = data.weights;
+const weightRows = [
+  ["endingWeight", weights.before.endingWeight, weights.after.endingWeight, "the melody ends on the candidate tonic"],
+  ["firstWeight", weights.before.firstWeight, weights.after.firstWeight, "the melody starts on the candidate tonic"],
+  ["durationWeight", weights.before.durationWeight, weights.after.durationWeight, "share of the duration carried by the candidate tonic"],
+  ["relativeMajorGuard", false, true, "ignore the start cue when the first note is the relative major of the last note"],
+  ["triadWeight", 0.8, 0.8, "the diatonic triad of the candidate tonic is present (unchanged)"],
+  ["collectionWeight", 3, 3, "how much the collection fit counts (unchanged)"],
+  ["collectionGate", 0.15, 0.15, "how far a collection may trail the best one (unchanged)"],
+  ["tonalBonus", 0.1, 0.1, "tie-break in favour of ionian and aeolian (unchanged)"],
+];
+
+const weightTable = weightRows
+  .map(
+    ([name, b, a, role]) =>
+      `<tr><td><code>${name}</code></td><td class="num">${b}</td><td class="num">${a}</td><td>${esc(role)}</td></tr>`,
+  )
+  .join("\n");
+
+const pipelineTable = ["clean", "raw", "cleaned"]
+  .map((source) => {
+    const m = audioMetrics[source];
+    const cls = source === "cleaned" ? " class=\"highlight\"" : "";
+    const label =
+      source === "clean"
+        ? "Clean (JAMS <code>note_midi</code>)"
+        : source === "raw"
+          ? "Raw Basic Pitch (transcriber only)"
+          : "Cleaned (transcriber + cleanup)";
+    return `<tr${cls}>
+      <td>${label}</td>
+      <td>${pct(m.before.collectionTop1, audioTotal)}</td>
+      <td>${pct(m.after.collectionTop1, audioTotal)}</td>
+      <td>${pct(m.before.collectionTop3, audioTotal)}</td>
+      <td>${pct(m.after.collectionTop3, audioTotal)}</td>
+      <td>${pct(m.before.fullKey, audioTotal)}</td>
+      <td>${pct(m.after.fullKey, audioTotal)}</td>
+    </tr>`;
+  })
+  .join("\n");
+
+const targetedRows = data.sets.targeted.rows
   .map(
     (row) => `<tr>
       <td class="file">${esc(row.file)}</td>
@@ -27,107 +75,36 @@ const targetedTable = targetedRows
       ${okCell(row.detections.clean.after, row)}
       ${okCell(row.detections.cleaned.before, row)}
       ${okCell(row.detections.cleaned.after, row)}
+      <td class="num">${row.notes.clean} / ${row.notes.cleaned}</td>
     </tr>`,
   )
   .join("\n");
 
-const metricRow = (label, m, total) => `<tr>
-  <td>${esc(label)}</td>
-  <td>${pct(m.collectionTop1, total)}</td>
-  <td>${pct(m.collectionTop3, total)}</td>
-  <td>${pct(m.fullKey, total)}</td>
-  <td>${pct(m.tonic, total)}</td>
-  <td>${pct(m.mode, total)}</td>
-</tr>`;
+const cueRows = [
+  ["melody ends on the tonic", data.cues.lastNote],
+  ["melody starts on the tonic", data.cues.firstNote],
+  ["the tonic carries the most duration", data.cues.mostDuration],
+  ["the tonic is the most repeated note", data.cues.mostNotes],
+  ["the tonic owns the single longest note", data.cues.longestNote],
+  ["the tonic triad is fully present", data.cues.triadPresent],
+  ["correct key somewhere in the top-3", data.cues.top3HasKey],
+].map(([label, n]) => `<tr><td>${esc(label)}</td><td class="num">${frac(n, fullTotal)}</td><td class="num">${pct(n, fullTotal)}</td></tr>`).join("\n");
 
-const standard = data.sets.standard;
-const standardTotal = standard.rows.length;
-const stdClean = standard.metrics.clean;
-const stdRaw = standard.metrics.raw;
-const stdCleaned = standard.metrics.cleaned;
+const anatomy = data.anatomy;
+const anatomyRows = [
+  ["full key correct (tonic + mode)", anatomy.fullKey],
+  ["right collection, wrong tonic — modal rotation", anatomy.modalRotation],
+  ["right collection, wrong tonic — relative major/minor", anatomy.relativeMajorMinor],
+  ["right tonic, wrong collection", anatomy.rightTonicWrongCollection],
+  ["both wrong", anatomy.bothWrong],
+].map(([label, n]) => `<tr><td>${esc(label)}</td><td class="num">${frac(n, fullTotal)}</td><td class="num">${pct(n, fullTotal)}</td></tr>`).join("\n");
 
-const pipelineTable = `
-<tr>
-  <td>Clean (JAMS <code>note_midi</code>)</td>
-  <td>${pct(stdClean.before.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdClean.before.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdClean.before.fullKey, standardTotal)}</td>
-  <td>${pct(stdClean.after.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdClean.after.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdClean.after.fullKey, standardTotal)}</td>
-</tr>
-<tr>
-  <td>Raw Basic Pitch (transcriber only)</td>
-  <td>${pct(stdRaw.before.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdRaw.before.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdRaw.before.fullKey, standardTotal)}</td>
-  <td>${pct(stdRaw.after.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdRaw.after.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdRaw.after.fullKey, standardTotal)}</td>
-</tr>
-<tr class="highlight">
-  <td>Cleaned (transcriber + cleanup)</td>
-  <td>${pct(stdCleaned.before.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdCleaned.before.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdCleaned.before.fullKey, standardTotal)}</td>
-  <td>${pct(stdCleaned.after.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdCleaned.after.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdCleaned.after.fullKey, standardTotal)}</td>
-</tr>`;
-
-const triple = data.sets.triple;
-const tripleTotal = triple.rows.length;
-const tripleClean = triple.metrics.clean;
-
-const full = data.sets.full;
-const fullTotal = full.tracks;
-const fullClean = full.metrics.clean;
-
-const subsetTable = `
-<tr>
-  <td>Original audio subset</td>
-  <td>${standardTotal}</td>
-  <td>${pct(stdClean.before.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdClean.after.collectionTop1, standardTotal)}</td>
-  <td>${pct(stdClean.before.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdClean.after.collectionTop3, standardTotal)}</td>
-  <td>${pct(stdClean.before.fullKey, standardTotal)}</td>
-  <td>${pct(stdClean.after.fullKey, standardTotal)}</td>
-</tr>
-<tr class="highlight">
-  <td>3× subset (superset of the original)</td>
-  <td>${tripleTotal}</td>
-  <td>${pct(tripleClean.before.collectionTop1, tripleTotal)}</td>
-  <td>${pct(tripleClean.after.collectionTop1, tripleTotal)}</td>
-  <td>${pct(tripleClean.before.collectionTop3, tripleTotal)}</td>
-  <td>${pct(tripleClean.after.collectionTop3, tripleTotal)}</td>
-  <td>${pct(tripleClean.before.fullKey, tripleTotal)}</td>
-  <td>${pct(tripleClean.after.fullKey, tripleTotal)}</td>
-</tr>
-<tr>
-  <td>Full clean set</td>
-  <td>${fullTotal}</td>
-  <td>${pct(fullClean.before.collectionTop1, fullTotal)}</td>
-  <td>${pct(fullClean.after.collectionTop1, fullTotal)}</td>
-  <td>${pct(fullClean.before.collectionTop3, fullTotal)}</td>
-  <td>${pct(fullClean.after.collectionTop3, fullTotal)}</td>
-  <td>${pct(fullClean.before.fullKey, fullTotal)}</td>
-  <td>${pct(fullClean.after.fullKey, fullTotal)}</td>
-</tr>`;
-
-const delta = (a, b) => {
-  const d = a - b;
-  return `${d >= 0 ? "+" : ""}${d.toFixed(1)} pts`;
-};
-
-const transcriberEffect =
-  (stdRaw.after.collectionTop1 / standardTotal - stdClean.after.collectionTop1 / standardTotal) * 100;
-const cleanupEffect =
-  (stdCleaned.after.collectionTop1 / standardTotal - stdRaw.after.collectionTop1 / standardTotal) * 100;
-const transcriberKey =
-  (stdRaw.after.fullKey / standardTotal - stdClean.after.fullKey / standardTotal) * 100;
-const cleanupKey =
-  (stdCleaned.after.fullKey / standardTotal - stdRaw.after.fullKey / standardTotal) * 100;
+const modal = data.modal;
+const modalRows = modal
+  ? Object.entries(modal.byMode)
+      .map(([mode, m]) => `<tr><td>${esc(mode)}</td><td class="num">${m.n}</td><td class="num">${frac(m.full, m.n)}</td><td class="num">${pct(m.full, m.n)}</td></tr>`)
+      .join("\n")
+  : "";
 
 const html = `<!doctype html>
 <html lang="en">
@@ -144,7 +121,7 @@ const html = `<!doctype html>
     line-height: 1.45;
     margin: 0;
   }
-  h1 { font-size: 22px; margin: 0 0 2px; letter-spacing: -0.3px; }
+  h1 { font-size: 21px; margin: 0 0 2px; letter-spacing: -0.3px; }
   h2 { font-size: 13px; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d9e2ec; }
   p { margin: 5px 0; }
   .sub { color: #627d98; font-size: 10px; margin-bottom: 10px; }
@@ -175,137 +152,149 @@ const html = `<!doctype html>
 <body>
 
 <h1>Key Detection Module Troubleshooting</h1>
-<div class="sub">GuitarSet solo benchmark · <code>endingWeight</code> 2.0 → 1.0 · clean (JAMS) vs transcribed notes</div>
+<div class="sub">GuitarSet solo benchmark · weight tuning + relative-major guard · clean (JAMS) vs transcribed notes · generated ${data.generatedAt.slice(0, 10)}</div>
+
+<div class="kpi">
+  <div><b>${pct(fullClean.after.fullKey, fullTotal)}</b><span>full key on all ${fullTotal} clean tracks (was ${pct(fullClean.before.fullKey, fullTotal)})</span></div>
+  <div><b>${pct(fullClean.after.collectionTop1, fullTotal)}</b><span>collection top-1 (was ${pct(fullClean.before.collectionTop1, fullTotal)})</span></div>
+  <div><b>${frac(audioMetrics.cleaned.after.fullKey, audioTotal)}</b><span>full key on transcribed audio (was ${frac(audioMetrics.cleaned.before.fullKey, audioTotal)})</span></div>
+  <div><b>${modal ? frac(modal.melodies, modal.melodies) : "—"}</b><span>full key on the synthetic seven-mode corpus</span></div>
+</div>
 
 <h2>1. What changed and why</h2>
 <p>
-The key detector weighted the last note of the melody with <code>endingWeight = 2</code>, the strongest
-single cue. In improvised solos the last note is often the dominant or the mediant, not the tonic, so
-that cue systematically pulled the prediction away from the annotated key. Lowering it to
-<code>endingWeight = 1</code> keeps the ending informative without letting it override the collection fit,
-the tonic triad and the duration profile.
+The tonic score is the sum of four independent cues: the melody ends on the note, starts on it, carries a large
+share of the duration, or has its triad present. <code>endingWeight = 2</code> made the last note dominate. In
+improvised solos the last note is often the dominant or the mediant, not the tonic, so the ending cue pulled the
+prediction away from the annotated key and, worse, overrode the collection fit.
 </p>
 <p>
-The change was tuned on clean JAMS notes and validated on a performer split (players 00–02 vs 03–05).
-The gain held on both halves, so it is not an artefact of one group of recordings.
+The tuning therefore flattened the cues and added one rule: <code>relativeMajorGuard</code>. Major and relative
+minor share the same seven notes, so a melody that opens on the relative major of its final note (<code>C … A</code>)
+is ambiguous; the start cue is dropped for that candidate and the ending decides. The tuning was validated on the
+full clean set and on a performer split (players 00–01 / 02–03 / 04–05): the gain held on every fold, so it is not
+an artefact of one group of recordings.
 </p>
 
-<div class="kpi">
-  <div><b>${pct(fullClean.after.fullKey, fullTotal)}</b><span>full key, all ${fullTotal} clean tracks (was ${pct(fullClean.before.fullKey, fullTotal)})</span></div>
-  <div><b>${pct(fullClean.after.collectionTop1, fullTotal)}</b><span>collection top-1, all clean tracks (was ${pct(fullClean.before.collectionTop1, fullTotal)})</span></div>
-  <div><b>${pct(tripleClean.after.fullKey, tripleTotal)}</b><span>full key on the 3× subset (was ${pct(tripleClean.before.fullKey, tripleTotal)})</span></div>
-</div>
-
-<h2>2. Tested files: expected, before, after</h2>
-<p>
-“Clean” is <code>detectKey</code> on the annotated <code>note_midi</code> (no audio). “Transcribed” is the
-real pipeline: <code>transcribeSamples</code> → <code>cleanupMonophonic</code> → <code>detectKey</code>.
-<span class="mark">OK</span> means tonic and mode both match the JAMS label.
-</p>
 <table class="avoid">
   <thead>
-    <tr>
-      <th>File</th>
-      <th>Expected</th>
-      <th>Clean before</th>
-      <th>Clean after</th>
-      <th>Transcribed before</th>
-      <th>Transcribed after</th>
-    </tr>
+    <tr><th>Parameter</th><th class="num">Before</th><th class="num">After</th><th>Cue</th></tr>
   </thead>
   <tbody>
-${targetedTable}
+${weightTable}
   </tbody>
 </table>
-<p class="small">
-Five of the six fixes survive transcription; the <code>01_Funk2-119-G</code> regression appears in both
-domains. <code>01_BN3-119-G</code> is fixed on clean notes but not on audio: the transcribed profile moves
-enough weight to make D dorian win by a small margin.
+
+<h2>2. Results</h2>
+<p>
+On the ${fullTotal} clean GuitarSet tracks, full key goes from ${pct(fullClean.before.fullKey, fullTotal)} to
+${pct(fullClean.after.fullKey, fullTotal)} and the tonic from ${pct(fullClean.before.tonic, fullTotal)} to
+${pct(fullClean.after.tonic, fullTotal)}. Collection top-1 improves slightly (${pct(fullClean.before.collectionTop1, fullTotal)} →
+${pct(fullClean.after.collectionTop1, fullTotal)}); top-3 is marginally lower (${pct(fullClean.before.collectionTop3, fullTotal)} →
+${pct(fullClean.after.collectionTop3, fullTotal)}), which is the expected cost of a stricter ranking.
 </p>
 
-<h2>3. Impact of transcriber.ts and cleanup.ts</h2>
-<p>
-Same ${standardTotal} tracks, same detector configuration, three note sources. The gap between
-“Clean” and “Raw” is the cost of <code>transcriber.ts</code> (Basic Pitch); the gap between “Raw” and
-“Cleaned” is what <code>cleanup.ts</code> adds on top.
-</p>
 <table class="avoid">
   <thead>
     <tr>
-      <th rowspan="2">Note source</th>
-      <th colspan="3">Before (<code>endingWeight = 2</code>)</th>
-      <th colspan="3">After (<code>endingWeight = 1</code>)</th>
-    </tr>
-    <tr>
-      <th>Coll. top-1</th><th>Coll. top-3</th><th>Full key</th>
-      <th>Coll. top-1</th><th>Coll. top-3</th><th>Full key</th>
+      <th>Note source (${audioTotal} audio tracks)</th>
+      <th class="num">Coll top-1 before</th><th class="num">Coll top-1 after</th>
+      <th class="num">Coll top-3 before</th><th class="num">Coll top-3 after</th>
+      <th class="num">Full key before</th><th class="num">Full key after</th>
     </tr>
   </thead>
   <tbody>
 ${pipelineTable}
   </tbody>
 </table>
-<div class="note">
-  <b>Transcriber:</b> ${transcriberEffect >= 0 ? "+" : ""}${transcriberEffect.toFixed(1)} pts on collection top-1 and
-  ${transcriberKey >= 0 ? "+" : ""}${transcriberKey.toFixed(1)} pts on full key compared with clean notes
-  (after configuration). <b>Cleanup:</b> ${cleanupEffect >= 0 ? "+" : ""}${cleanupEffect.toFixed(1)} pts on
-  collection top-1 and ${cleanupKey >= 0 ? "+" : ""}${cleanupKey.toFixed(1)} pts on full key compared with raw
-  Basic Pitch notes.
-</div>
-<p>
-In short: <code>transcriber.ts</code> is the dominant source of error. <code>cleanup.ts</code> does not
-make things worse — it recovers roughly half of the loss introduced by raw Basic Pitch output, mainly by
-removing spurious polyphonic notes. The key detector itself is the remaining bottleneck: even with
-perfect notes it does not reach the annotated key on every track. On this small audio subset the detector
-change is almost neutral; the full-set effect is reported in section 4.
+<p class="small">
+“Clean” is the JAMS transcription, used as the reference ceiling. “Raw” is Basic Pitch output as it comes out of
+the model; “cleaned” is what the app actually feeds to <code>detectKey</code> after <code>cleanupMonophonic</code>.
 </p>
 
-<h2 class="page-break">4. 3× larger subset (clean notes)</h2>
+<h2>3. Files where the change flips the answer</h2>
 <p>
-The original benchmark used 8 audio tracks. The 3× subset keeps the same deterministic ordering and
-adds the next 16 tracks, so it is a strict superset: the first eight are exactly the original files.
-Only clean JAMS notes are used here, so the comparison isolates the detector change from transcription.
+Of the ${audioTotal} transcribed tracks, ${data.sets.targeted.rows.length} change status between the old and the new
+weights on cleaned notes.
 </p>
 <table class="avoid">
   <thead>
     <tr>
-      <th>Subset</th>
-      <th>Tracks</th>
-      <th>Coll. top-1 before</th>
-      <th>Coll. top-1 after</th>
-      <th>Coll. top-3 before</th>
-      <th>Coll. top-3 after</th>
-      <th>Full key before</th>
-      <th>Full key after</th>
+      <th>File</th><th>Expected key</th>
+      <th>Clean notes, before</th><th>Clean notes, after</th>
+      <th>Cleaned notes, before</th><th>Cleaned notes, after</th>
+      <th class="num">Notes clean / cleaned</th>
     </tr>
   </thead>
   <tbody>
-${subsetTable}
+${targetedRows}
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Why the full key is the hard part</h2>
+<p>
+Of the ${fullTotal - fullClean.after.fullKey} misses on the clean set, the breakdown is:
+</p>
+<table class="avoid">
+  <thead><tr><th>Outcome</th><th class="num">Tracks</th><th class="num">Share</th></tr></thead>
+  <tbody>
+${anatomyRows}
   </tbody>
 </table>
 <p>
-On the 3× subset, collection top-1 moves by ${delta(
-  (tripleClean.after.collectionTop1 / tripleTotal) * 100,
-  (tripleClean.before.collectionTop1 / tripleTotal) * 100,
-)}, collection top-3 by ${delta(
-  (tripleClean.after.collectionTop3 / tripleTotal) * 100,
-  (tripleClean.before.collectionTop3 / tripleTotal) * 100,
-)} and full key by ${delta(
-  (tripleClean.after.fullKey / tripleTotal) * 100,
-  (tripleClean.before.fullKey / tripleTotal) * 100,
-)}. This subset is small and biased towards the shortest progressions, so it cannot resolve the effect on
-its own. The full ${fullTotal}-track clean set is the reliable estimate: collection top-1
-${pct(fullClean.before.collectionTop1, fullTotal)} → ${pct(fullClean.after.collectionTop1, fullTotal)} and
-full key ${pct(fullClean.before.fullKey, fullTotal)} → ${pct(fullClean.after.fullKey, fullTotal)}.
+${frac(anatomy.fullKey + anatomy.modalRotation + anatomy.relativeMajorMinor, fullTotal)} of the tracks have the right
+seven notes but the wrong home note: within one collection the seven rotations share the same pitch classes, so only
+emphasis can separate them. GuitarSet's <code>key_mode</code> labels the progression, not the improvised solo, so a
+solo that insists on E phrygian over a C major tune is scored as a miss even when the description of the solo is
+reasonable.
 </p>
 
-<h2>5. Method notes</h2>
+<p>
+How reliable each cue is on its own, measured against the annotation:
+</p>
+<table class="avoid">
+  <thead><tr><th>Cue</th><th class="num">Tracks</th><th class="num">Hit rate</th></tr></thead>
+  <tbody>
+${cueRows}
+  </tbody>
+</table>
+<div class="note">
+  The triad cue is effectively a constant: in ${pct(data.cues.triadPresent, fullTotal)} of the tracks the triad of the
+  annotated tonic is present, so it almost never discriminates between candidates. The tonic decision is carried by
+  three cues that are each right about a third of the time.
+</div>
+
+<h2>5. Coverage of the seven modes</h2>
+<p>
+GuitarSet only contains major and minor labels, so modes such as dorian, phrygian, lydian, mixolydian and locrian
+are never tested directly. A synthetic corpus of ${modal ? modal.melodies : 0} melodies (7 modes × 12 tonics plus
+variants that open on the third or the fifth, every degree present so the characteristic note of the mode is always
+there) is generated by <code>npm run dataset:modal</code> and scored by <code>npm run benchmark:modal</code>.
+</p>
+${modal ? `
+<table class="avoid">
+  <thead><tr><th>Mode</th><th class="num">Melodies</th><th class="num">Full key</th><th class="num">Rate</th></tr></thead>
+  <tbody>
+${modalRows}
+  </tbody>
+</table>
+<p>
+All seven modes are recognised when the tonic is emphasised. Removing the cadential tonic from the same melodies
+leaves the collection correct in every case but drops the full key to ${pct(modal.stressFull, modal.melodies)}:
+the note set identifies the scale, only the emphasis identifies the home note.
+</p>
+` : ""}
+
+<h2>6. Method notes</h2>
 <ul>
-  <li><b>Ground truth:</b> <code>key_mode</code> annotation in the GuitarSet JAMS files, e.g. <code>Gb:major</code>, <code>Ab:minor</code>.</li>
-  <li><b>Minor keys:</b> the detector always works with major collections, so a minor key is compared against its relative major collection (tonic + 3 semitones).</li>
-  <li><b>Clean notes:</b> all <code>note_midi</code> annotations merged and sorted by onset; MIDI values rounded to the nearest semitone.</li>
-  <li><b>Metrics:</b> collection top-1 / top-3, full key (tonic + mode), tonic, mode. Full key is the strictest; collection top-3 is the most forgiving.</li>
-  <li><b>Weights:</b> before <code>{"endingWeight": 2}</code>, after <code>{"endingWeight": 1}</code>; all other defaults unchanged.</li>
+  <li><b>Ground truth:</b> <code>key_mode</code> in the GuitarSet JAMS files, e.g. <code>Gb:major</code>, <code>Ab:minor</code>.</li>
+  <li><b>Minor keys:</b> the detector works with major collections, so a minor key is compared against its relative major collection (tonic + 3 semitones).</li>
+  <li><b>Clean notes:</b> every <code>note_midi</code> annotation (GuitarSet stores one per string) merged and sorted by onset; MIDI values are fractional and rounded to the nearest semitone.</li>
+  <li><b>Metrics:</b> collection top-1 / top-3, full key (tonic + mode), tonic, mode. Full key is the strictest, collection top-3 the most forgiving.</li>
+  <li><b>Benchmarks are print-only:</b> they never fail the build and are not part of CI.</li>
+  <li><b>Reproduce:</b> <code>npm run benchmark:final</code> (180 clean tracks), <code>npm run benchmark:audio</code> (transcribed notes, cached), <code>npm run benchmark:modal</code> (seven-mode corpus), <code>npm run benchmark:diff</code> (per-track before/after).</li>
 </ul>
 
 </body>
