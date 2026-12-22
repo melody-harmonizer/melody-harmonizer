@@ -24,6 +24,8 @@ Print-only: they never fail the build and are not part of CI.
 | `npm run benchmark:audio` | key detection on notes coming from the transcriber |
 | `npm run dataset:modal` | generates 180 synthetic modal melodies (local, not versioned) |
 | `npm run benchmark:modal` | key detection on those melodies, all seven modes |
+| `npm run benchmark:report` | collects the numbers used by the troubleshooting report |
+| `npm run report:key` | rebuilds `docs/pdf/key-detection-troubleshooting.html` (print it to PDF with a browser) |
 
 ## Where to change what
 | I want to change… | File|

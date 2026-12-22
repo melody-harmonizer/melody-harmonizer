@@ -17,6 +17,8 @@
     "benchmark:final": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/finalTuning.bench.ts",
     "benchmark:subset24": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/subset24.bench.ts",
     "benchmark:audio": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/audioNotes.bench.ts",
+    "benchmark:report": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/reportData.bench.ts",
+    "report:key": "node scripts/build-key-report.mjs",
     "benchmark:modal": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/modalKeyDetection.bench.ts"
   },
   "dependencies": {
