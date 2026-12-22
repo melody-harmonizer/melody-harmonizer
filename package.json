@@ -9,10 +9,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "dataset:modal": "node scripts/generate-modal-melodies.mjs",
     "benchmark:key": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/keyDetection.bench.ts",
     "benchmark:oracle": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/keyDetectionOracle.bench.ts",
     "benchmark:tune": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/keyTuning.bench.ts",
-    "benchmark:diff": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/keyDetectionDiff.bench.ts"
+    "benchmark:diff": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/keyDetectionDiff.bench.ts",
+    "benchmark:modal": "vitest run --config vitest.benchmark.config.ts --reporter=verbose benchmarks/modalKeyDetection.bench.ts"
   },
   "dependencies": {
     "@spotify/basic-pitch": "^1.0.1"
