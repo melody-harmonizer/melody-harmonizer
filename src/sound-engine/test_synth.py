@@ -6,7 +6,7 @@ TO ADD A TEST: write a function whose name starts with test_.
 import numpy as np
 import pytest
 
-from synth import INSTRUMENTS, PLAYING_MODES, SR, STYLES, chord_notes, frequency, note, render
+from synth import INSTRUMENTS, MIXER, PLAYING_MODES, SR, STYLES, chord_notes, frequency, note, render
 
 # A very short piece, used by the tests below.
 MELODY = [{"start": 0, "duration": 0.5, "midi": 60}, {"start": 0.5, "duration": 0.5, "midi": 67}]
@@ -68,8 +68,23 @@ def test_same_input_gives_the_same_sound():
     assert np.array_equal(render(MELODY, CHORDS), render(MELODY, CHORDS))
 
 
-def test_drums_can_be_switched_off():
-    assert not np.array_equal(render(MELODY, CHORDS), render(MELODY, CHORDS, drums=False))
+@pytest.mark.parametrize("part", ["melody", "chords", "bass", "drums"])
+def test_mixer(part):
+    only = {"melody": 0, "chords": 0, "bass": 0, "drums": 0, "reverb": 0}
+    assert np.max(np.abs(render(MELODY, CHORDS, mixer=only))) == 0  # everything off = silence
+
+    full = render(MELODY, CHORDS, mixer={**only, part: 1})  # {**only, ...} = a copy with one change
+    half = render(MELODY, CHORDS, mixer={**only, part: 0.5})
+    assert np.max(np.abs(full)) > 0.05  # this slider alone gives sound
+    assert np.allclose(half, full / 2, atol=1e-6)  # half slider = half volume
+
+
+def test_reverb():
+    dry = render(MELODY, CHORDS)
+    wet = render(MELODY, CHORDS, mixer={**MIXER, "reverb": 0.5})
+    assert len(wet) > len(dry)  # the echo continues after the music
+    assert np.max(np.abs(wet)) <= 0.901  # never distorted
+    assert np.max(np.abs(wet[round(2.3 * SR):])) > 0.001  # there is sound after the end
 
 
 def test_nothing_to_play():

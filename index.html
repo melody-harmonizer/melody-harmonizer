@@ -83,7 +83,16 @@
               <option value="simple">Simple (no Python)</option>
             </select>
           </label>
-          <label class="check"><input id="drums" type="checkbox" checked /> Drums</label>
+        </div>
+        <h3>Mixer</h3>
+        <!-- One slider for each part: 0 = off, 100 = normal, 150 = louder. `value` is where the slider starts.
+             The numbers go to mix() in synth.py. Reverb is the echo of a room. -->
+        <div class="mixer">
+          <label>Melody <input id="mix-melody" type="range" min="0" max="150" value="100" /> <output id="mix-melody-value">100%</output></label>
+          <label>Chords <input id="mix-chords" type="range" min="0" max="150" value="100" /> <output id="mix-chords-value">100%</output></label>
+          <label>Bass <input id="mix-bass" type="range" min="0" max="150" value="100" /> <output id="mix-bass-value">100%</output></label>
+          <label>Drums <input id="mix-drums" type="range" min="0" max="150" value="100" /> <output id="mix-drums-value">100%</output></label>
+          <label>Reverb <input id="mix-reverb" type="range" min="0" max="100" value="20" /> <output id="mix-reverb-value">20%</output></label>
         </div>
         <p class="hint">Changes are heard the next time you press "Listen with chords".</p>
       </section>

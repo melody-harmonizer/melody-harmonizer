@@ -41,6 +41,8 @@ src/sound-engine/
 | add an instrument | `INSTRUMENTS`, and the two instrument lists in `index.html` |
 | how the chords are played (together, strum, arpeggio...) | `chord_notes()` in `synth.py` |
 | add a playing mode | `PLAYING_MODES` and `chord_notes()`, and the `playing-mode` list in `index.html` |
+| where a mixer slider starts | `value` of the slider in `index.html` |
+| the reverb (size of the room, number of echoes) | `ROOM_SECONDS` and `ECHOES` in `synth.py` |
 | add a type of wave | `oscillator()` in `synth.py` |
 | the version of Pyodide | `PYODIDE_URL` in `pyodideEngine.ts` |
 | the port of the server | `PORT` in `server.py` and `SERVER_URL` in `serverEngine.ts` |
@@ -49,11 +51,20 @@ src/sound-engine/
 
 These are two separate choices:
 
-- **Style and instruments** decide the sound (and the drums).
+- **Style and instruments** decide the sound (and the drum pattern).
 - **Playing mode** decides when each note of a chord starts. The bass always plays the root once per chord.
+
+## The mixer
+
+`render()` makes four separate tracks: melody, chords, bass and drums. `mix()` multiplies each track by the number of its slider and sums them. 0% = off, 100% = normal.
+
+Reverb is the echo of a room: `reverb()` adds many quiet copies of the sound, each one a little later. Only the melody and the chords get it, so the bass and the rhythm stay clear.
+
+If the sum is too loud, the whole piece is made quieter, so it is never distorted.
 
 ## Limits
 
+- The mixer works with the two Python versions, not with the "Simple" sound.
 - The instruments are made with formulas, not with recordings, so they are similar to the real ones but not the same.
 - The sound is made completely before it is played, so it is not real time.
 - The drums follow the BPM of the page. If the BPM is wrong, they are out of time with the melody.

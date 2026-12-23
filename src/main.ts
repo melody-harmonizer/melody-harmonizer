@@ -287,10 +287,17 @@ function makeScore(chords: PlaybackChord[], g: Grid): Score {
     chords: chords.map((c) => ({ start: c.start - g.offset, end: c.end - g.offset, midis: c.midis })),
     style: val("style"),
     beat: beatSeconds(g),
-    drums: $<HTMLInputElement>("drums").checked,
     melody_instrument: val("melody-instrument"),
     chord_instrument: val("chord-instrument"),
     playing_mode: val("playing-mode"),
+    // The sliders go from 0 to 150. Python wants 1 as the normal volume, so we divide by 100.
+    mixer: {
+      melody: Number(val("mix-melody")) / 100,
+      chords: Number(val("mix-chords")) / 100,
+      bass: Number(val("mix-bass")) / 100,
+      drums: Number(val("mix-drums")) / 100,
+      reverb: Number(val("mix-reverb")) / 100,
+    },
   };
 }
 
@@ -326,6 +333,11 @@ playBtn.onclick = async () => {
     playMelody(melody, chords, g.offset, playbackEnded);
   }
 };
+
+/** Mixer: writes the number next to a slider while it moves. */
+for (const id of ["mix-melody", "mix-chords", "mix-bass", "mix-drums", "mix-reverb"]) {
+  $(id).addEventListener("input", () => { $(id + "-value").textContent = val(id) + "%"; });
+}
 
 stopBtn.onclick = () => {
   stopPlayback();

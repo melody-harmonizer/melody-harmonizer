@@ -26,10 +26,10 @@ export interface Score {
   chords: { start: number; end: number; midis: number[] }[];
   style: string;
   beat: number;
-  drums: boolean;
   melody_instrument: string; // a name from INSTRUMENTS in synth.py, or "style"
   chord_instrument: string;
   playing_mode: string; // a name from PLAYING_MODES in synth.py
+  mixer: { melody: number; chords: number; bass: number; drums: number; reverb: number }; // 1 = normal volume
 }
 
 /** The names of the two versions. They are the values of the "engine" list in index.html. */

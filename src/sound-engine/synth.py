@@ -10,7 +10,8 @@ The steps, from top to bottom of this file:
   3. DRUMS        kick, snare and hat
   4. PLAYING MODES   how a chord is played: together, strum, arpeggio...
   5. THE TRACK    puts sounds in their place in time
-  6. RENDER       makes the whole piece, using all the parts above
+  6. MIXER AND REVERB   how loud each part is, and the echo of the room
+  7. RENDER       makes the whole piece, using all the parts above
 
 A sound is a list of numbers (samples) between -1 and 1.
 We use numpy because it works on a whole list of numbers at once, which is fast.
@@ -365,11 +366,66 @@ def soften(track, cutoff):
 
 
 # ===========================================================================
-# 6. RENDER: the main function, the only one called from outside this file
+# 6. MIXER AND REVERB
+#
+# WHAT HAPPENS: the melody, the chords, the bass and the drums are made on four
+# separate tracks. The mixer multiplies each track by a number, and then sums them.
+#
+#   0 = silence,  1 = normal volume,  1.5 = louder
+#   reverb is the amount of echo:  0 = dry sound,  1 = a lot of echo
+#
+# These are the values used when the page does not send any. The page sends the
+# values of the sliders in the "Mixer" part of the Sound panel.
+# TO CHANGE WHERE A SLIDER STARTS: change its `value` in index.html.
+# ===========================================================================
+MIXER = {"melody": 1, "chords": 1, "bass": 1, "drums": 1, "reverb": 0}
+
+MASTER = 0.55           # the volume of everything together. TO CHANGE IT: bigger = louder
+
+ROOM_SECONDS = 1.2      # how long the echo lasts. TO CHANGE IT: 0.5 = small room, 3 = church
+ECHOES = 150            # how many copies of the sound come back. Fewer = we hear them one by one
+
+
+def reverb(track):
+    """WHAT HAPPENS: returns only the echo of a track, without the track itself.
+
+    In a room the sound hits the walls and comes back many times: every copy
+    arrives a little later, and the later it arrives the quieter it is.
+    So we add many quiet copies of the track, each one moved forward in time.
+    """
+    random = np.random.default_rng(0)               # fixed seed: always the same room
+    delays = random.uniform(0.02, ROOM_SECONDS, ECHOES)              # when each copy arrives
+    volumes = np.exp(-4 * delays / ROOM_SECONDS)                     # later = quieter
+    volumes = volumes * random.choice([-1, 1], ECHOES)               # some copies upside down: more natural
+    volumes = volumes / np.sqrt(np.sum(volumes ** 2))                # the echo is about as loud as the track
+
+    echo = np.zeros(len(track))
+    for delay, volume in zip(delays, volumes):
+        add(echo, volume * track, delay)
+    return echo
+
+
+def mix(tracks, mixer):
+    """WHAT HAPPENS: joins the four tracks into one, using the values of the mixer.
+
+    Only the melody and the chords get reverb. With echo on the bass and the
+    drums, the low sounds and the rhythm become confused.
+    TO GIVE REVERB ALSO TO THE DRUMS: add mixer["drums"] * tracks["drums"] to `wet`.
+    """
+    wet = mixer["melody"] * tracks["melody"] + mixer["chords"] * tracks["chords"]
+    dry = mixer["bass"] * tracks["bass"] + mixer["drums"] * tracks["drums"]
+    result = wet + dry
+    if mixer["reverb"] > 0:
+        result = result + mixer["reverb"] * reverb(wet)
+    return result
+
+
+# ===========================================================================
+# 7. RENDER: the main function, the only one called from outside this file
 # ===========================================================================
 
-def render(melody, chords, style="pop", beat=0.5, drums=True,
-           melody_instrument="style", chord_instrument="style", playing_mode="together"):
+def render(melody, chords, style="pop", beat=0.5,
+           melody_instrument="style", chord_instrument="style", playing_mode="together", mixer=MIXER):
     """WHAT HAPPENS: makes the whole piece and returns its samples.
 
     melody  list of notes, for example  {"start": 0, "duration": 0.5, "midi": 60}
@@ -377,11 +433,11 @@ def render(melody, chords, style="pop", beat=0.5, drums=True,
             the first number of midis is the root of the chord
     style   a name from STYLES
     beat    how long one beat lasts, in seconds
-    drums   True or False
     melody_instrument, chord_instrument
             a name from INSTRUMENTS, or "style" for the sound of the style
     playing_mode
             a name from PLAYING_MODES: how the chords are played
+    mixer   the volume of each part and the reverb, like MIXER above
     All the times are in seconds, counted from the first bar.
 
     TO ADD A NEW INPUT: add it here, and add the same name to Score in engine.ts.
@@ -391,39 +447,44 @@ def render(melody, chords, style="pop", beat=0.5, drums=True,
     melody_sound = choose_sound(settings["melody"], melody_instrument, volume=0.42)
     chord_sound = choose_sound(settings["chords"], chord_instrument, volume=0.22)
 
-    # Step 1: find where the music ends, and make an empty track of that length.
+    # Step 1: find where the music ends, and make four empty tracks of that length.
     ends = [m["start"] + m["duration"] for m in melody] + [c["end"] for c in chords]
     if not ends:
         return np.zeros(0, dtype=np.float32)        # nothing to play
     end = max(ends)
-    track = np.zeros(round((end + 0.3) * SR))       # 0.3 seconds more, so the end is not cut
+    seconds = end + 0.3                             # 0.3 seconds more, so the end is not cut
+    if mixer["reverb"] > 0:
+        seconds = end + ROOM_SECONDS                # more time, so we hear the last echo
+    tracks = {}
+    for name in ["melody", "chords", "bass", "drums"]:
+        tracks[name] = np.zeros(round(seconds * SR))
 
     # Step 2: the melody.
     for m in melody:
-        add(track, note(m["midi"], m["duration"], melody_sound), m["start"])
+        add(tracks["melody"], note(m["midi"], m["duration"], melody_sound), m["start"])
 
     # Step 3: for every chord, the bass (its root) and then its notes.
     for c in chords:
         length = c["end"] - c["start"]
-        add(track, note(c["midis"][0], length, settings["bass"]), c["start"])
+        add(tracks["bass"], note(c["midis"][0], length, settings["bass"]), c["start"])
 
         for start, duration, midi in chord_notes(c["midis"], length, beat, playing_mode):
-            add(track, note(midi, duration, chord_sound), c["start"] + start)
+            add(tracks["chords"], note(midi, duration, chord_sound), c["start"] + start)
 
     # Step 4: the drums. We read the pattern one symbol at a time, every half beat.
-    if drums:
-        step = beat / 2
-        steps = int(end / step + 0.01)              # how many half beats fit in the music
-        for name, pattern in settings["drums"].items():
-            hit = DRUMS[name]()
-            for i in range(steps):
-                if pattern[i % len(pattern)] == "x":
-                    add(track, hit, i * step)
+    step = beat / 2
+    steps = int(end / step + 0.01)                  # how many half beats fit in the music
+    for name, pattern in settings["drums"].items():
+        hit = DRUMS[name]()
+        for i in range(steps):
+            if pattern[i % len(pattern)] == "x":
+                add(tracks["drums"], hit, i * step)
 
-    # Step 5: soften the sound, and set the final volume.
-    # The loudest sample becomes 0.8. Above 1 the sound would be distorted.
-    track = soften(track, settings["cutoff"])
+    # Step 5: join the four tracks, soften the sound, and check the final volume.
+    # Above 1 the sound would be distorted. So, only if the loudest sample is more
+    # than 0.9, we make everything quieter by the same amount.
+    track = MASTER * soften(mix(tracks, mixer), settings["cutoff"])
     loudest = np.max(np.abs(track))
-    if loudest > 0:
-        track = 0.8 * track / loudest
+    if loudest > 0.9:
+        track = 0.9 * track / loudest
     return track.astype(np.float32)                 # 32-bit numbers: the format used by the browser
