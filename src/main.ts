@@ -19,7 +19,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const val = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id).value;
 const recBtn = $<HTMLButtonElement>("rec");
 const cancelBtn = $<HTMLButtonElement>("cancel"); // cancels an ongoing recording
-const playBtn = $<HTMLButtonElement>("play");
+const playBtn = $<HTMLButtonElement>("play"); // listen with chords
+const melodyBtn = $<HTMLButtonElement>("play-melody"); // listen without chords
 const stopBtn = $<HTMLButtonElement>("stop"); // stops playback
 const statusEl = $("status");
 const keySelect = $<HTMLSelectElement>("key");
@@ -114,7 +115,7 @@ function harmonizeNow() {
       })
     : [];
   pick = harmony.map(() => 0);
-  playBtn.disabled = harmony.length === 0;
+  updateButtons();
 }
 
 function analyze() {
@@ -259,10 +260,20 @@ $<HTMLInputElement>("file").onchange = async (e) => {
 // user pressed Stop in the meantime, and the answer must not be played.
 let playId = 0;
 
-/** Called when playback finishes or is stopped: re-enable Listen, disable Stop. */
+// What we hear now: the melody with the chords, only the melody, or nothing.
+let nowPlaying: "chords" | "melody" | null = null;
+
+/** Switches the buttons on and off. The Listen button that is playing is off, and Stop is on only during playback. */
+function updateButtons() {
+  playBtn.disabled = harmony.length === 0 || nowPlaying === "chords";
+  melodyBtn.disabled = melody.length === 0 || nowPlaying === "melody";
+  stopBtn.disabled = nowPlaying === null;
+}
+
+/** Called when playback finishes or is stopped. */
 function playbackEnded() {
-  playBtn.disabled = harmony.length === 0;
-  stopBtn.disabled = true;
+  nowPlaying = null;
+  updateButtons();
 }
 
 /** Stops the sound. playId goes up, so a sound that Python is still making is not played later. */
@@ -301,18 +312,22 @@ function makeScore(chords: PlaybackChord[], g: Grid): Score {
 }
 
 /**
- * The "Listen with chords" button:
- *   1. collects the chords that the user chose
+ * Used by the two Listen buttons:
+ *   1. collects the chords that the user chose (or no chords)
  *   2. asks Python to make the sound, and waits for it (await)
  *   3. plays the sound
+ * Without chords there is no bass either, because the bass plays the root of the chord.
  */
-playBtn.onclick = async () => {
-  playId++;
+async function listen(withChords: boolean) {
+  stopPlayback(); // if something is playing, it stops first
   const id = playId;
-  playBtn.disabled = true;
-  stopBtn.disabled = false;
+  nowPlaying = withChords ? "chords" : "melody";
+  updateButtons();
   const g = grid();
-  const chords = harmony.map((w, i) => ({ start: w.start, end: w.end, midis: chordMidi(w.choices[pick[i]]) }));
+  let chords: PlaybackChord[] = [];
+  if (withChords) {
+    chords = harmony.map((w, i) => ({ start: w.start, end: w.end, midis: chordMidi(w.choices[pick[i]]) }));
+  }
 
   try {
     setStatus("Making the sound… (the first time Python has to load)");
@@ -331,7 +346,45 @@ playBtn.onclick = async () => {
     setStatus(`${err instanceof Error ? err.message : String(err)}. Playing the simple sound instead.`);
     playMelody(melody, chords, g.offset, playbackEnded);
   }
-};
+}
+
+playBtn.onclick = () => listen(true);
+melodyBtn.onclick = () => listen(false);
+
+// ---------------------------------------------------------------------------
+// KEYBOARD: Space = listen with chords, Enter = listen without chords.
+// The same key again stops the sound. The other key changes to the other version.
+// TO CHANGE A KEY: change " " (Space) or "Enter" below, and the text in index.html.
+// ---------------------------------------------------------------------------
+
+// These controls already use Space and Enter by themselves, so there we do nothing.
+const USES_KEYS = "button, select, summary, input[type=checkbox], input[type=file]";
+let usedMouse = false; // was the last action made with the mouse?
+
+document.addEventListener("keydown", (e) => {
+  usedMouse = false;
+  if (e.key !== " " && e.key !== "Enter") return;
+  if (document.activeElement?.matches(USES_KEYS)) return;
+  e.preventDefault(); // without this, Space also scrolls the page
+  if (e.repeat || recording) return; // the key is held down, or the microphone is on
+
+  const button = e.key === " " ? playBtn : melodyBtn;
+  const same = e.key === " " ? "chords" : "melody";
+  if (nowPlaying === same) stopBtn.click();
+  else button.click(); // does nothing if the button is off
+});
+
+// After a click with the mouse, a control stays selected, and Space would press it
+// again (for example Record). So we leave the control when the mouse has finished.
+document.addEventListener("pointerdown", () => { usedMouse = true; });
+function leaveControl() {
+  const control = document.activeElement as HTMLElement | null;
+  if (usedMouse && control?.matches(USES_KEYS)) control.blur();
+}
+document.addEventListener("change", leaveControl);
+document.addEventListener("click", (e) => {
+  if (!(e.target as HTMLElement).matches("select, option")) leaveControl(); // an open list must stay open
+});
 
 /** Mixer: writes the number of a slider while it moves. The <output> is right after its slider. */
 for (const slider of document.querySelectorAll<HTMLInputElement>(".mixer input")) {

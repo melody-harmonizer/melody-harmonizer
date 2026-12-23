@@ -9,7 +9,7 @@ src/sound-engine/
   test_synth.py     tests of synth.py
 ```
 
-## What happens when you press "Listen with chords"
+## What happens when you press "Listen"
 
 1. `main.ts` collects the notes, the chords, the tempo and the choices of the Sound panel.
 2. `engine.ts` sends them to Python.
@@ -19,6 +19,8 @@ src/sound-engine/
 ## Python in the browser
 
 Python runs inside the page with Pyodide, so no server is needed and it works on GitHub Pages. The first time, the browser downloads some MB.
+
+There are two Listen buttons. "Listen with chords" (key: Space) plays everything. "Listen without chords" (key: Enter) sends an empty list of chords, so we hear only the melody and the drums. The bass is also silent, because it plays the root of the chord.
 
 ## What to change, and where
 

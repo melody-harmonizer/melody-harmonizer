@@ -28,7 +28,7 @@ SR = 44100
 # WHAT HAPPENS: nothing is played here. These are only settings, read by
 # render() at the end of the file.
 #
-# TO CHANGE A SOUND: change a value and press "Listen with chords" again.
+# TO CHANGE A SOUND: change a value and press Listen again.
 #   wave     the type of sound: sine, triangle, square, saw, epiano,
 #            or the name of an instrument (see INSTRUMENTS below)
 #   volume   bigger = louder than the other parts

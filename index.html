@@ -13,6 +13,23 @@
         <p>Set the tempo, record or load a melody, then choose the key the melody feels at home in.</p>
       </header>
 
+      <!-- The main buttons. The keys Space and Enter are connected to the two Listen buttons in main.ts. -->
+      <section class="panel">
+        <h2>Record and listen</h2>
+        <div class="controls">
+          <button id="rec" type="button">Record</button>
+          <!-- Cancel: hidden until a recording is running; it drops the recording without transcribing it. -->
+          <button id="cancel" type="button" hidden>Cancel</button>
+          <label class="file">Load audio<input id="file" type="file" accept="audio/*" /></label>
+          <button id="play" type="button" disabled>Listen with chords</button>
+          <button id="play-melody" type="button" disabled>Listen without chords</button>
+          <!-- Stop: disabled until playback starts; it stops the sound. -->
+          <button id="stop" type="button" disabled>Stop</button>
+          <span id="status" role="status">Ready.</span>
+        </div>
+        <p class="hint">Keyboard: Space = listen with chords, Enter = listen without chords. Press the same key again to stop.</p>
+      </section>
+
       <section class="panel">
         <h2>Tempo</h2>
         <div class="fields">
@@ -24,17 +41,6 @@
           <label class="check"><input id="click" type="checkbox" /> Metronome while recording (use headphones)</label>
         </div>
         <p class="hint">Recording starts with a one-bar count-in. For a loaded file the first bar must start at the beginning of the file; otherwise use the grid offset.</p>
-      </section>
-
-      <section class="controls">
-        <button id="rec" type="button">Record</button>
-        <!-- Cancel: hidden until a recording is running; it drops the recording without transcribing it. -->
-        <button id="cancel" type="button" hidden>Cancel</button>
-        <label class="file">Load audio<input id="file" type="file" accept="audio/*" /></label>
-        <button id="play" type="button" disabled>Listen with chords</button>
-        <!-- Stop: disabled until playback starts; it stops the sound. -->
-        <button id="stop" type="button" disabled>Stop</button>
-        <span id="status" role="status">Ready.</span>
       </section>
 
       <section class="panel">
@@ -110,7 +116,7 @@
           </div>
         </div>
         </details>
-        <p class="hint">Changes are heard the next time you press "Listen with chords".</p>
+        <p class="hint">Changes are heard the next time you press Listen.</p>
       </section>
 
       <canvas id="roll" aria-label="Recognised notes and chords"></canvas>
