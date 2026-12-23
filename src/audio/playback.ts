@@ -1,14 +1,19 @@
 import type { MelodyNote } from "../core/types";
 
+/** One chord to play: when it starts and ends (in seconds), and its notes as MIDI numbers. */
 export interface PlaybackChord {
   start: number;
   end: number;
   midis: number[];
 }
 
-let ctx: AudioContext | null = null;
-let stopTimer: number | undefined;
+let ctx: AudioContext | null = null; // the sound system of the browser, open only while we play
+let stopTimer: number | undefined; // the timer that says when the music is finished
 
+/**
+ * Plays one simple note, made by the browser without Python.
+ * The volume goes up in 0.02 seconds and closes in 0.06, so there are no clicks.
+ */
 function tone(c: AudioContext, t: number, midi: number, dur: number, gainValue: number, type: OscillatorType) {
   const osc = c.createOscillator();
   const gain = c.createGain();
@@ -23,7 +28,10 @@ function tone(c: AudioContext, t: number, midi: number, dur: number, gainValue: 
   osc.stop(t + dur + 0.02);
 }
 
-/** Plays the melody and the chords starting from `origin` (the first downbeat). */
+/**
+ * The simple sound, used only when Python is not available.
+ * Plays the melody and the chords starting from `origin` (the first downbeat).
+ */
 export function playMelody(notes: MelodyNote[], chords: PlaybackChord[], origin: number, onEnd: () => void): void {
   stopMelody();
   const audible = notes.filter((n) => n.start + n.duration > origin);
@@ -59,6 +67,7 @@ export function playSamples(samples: Float32Array<ArrayBuffer>, sampleRate: numb
   stopTimer = window.setTimeout(onEnd, buffer.duration * 1000 + 200);
 }
 
+/** Stops everything that is playing, and closes the sound system. */
 export function stopMelody(): void {
   window.clearTimeout(stopTimer);
   void ctx?.close();

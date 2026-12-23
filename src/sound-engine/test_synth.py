@@ -14,12 +14,14 @@ CHORDS = [{"start": 0, "end": 2, "midis": [48, 52, 55]}]
 
 
 def test_frequency():
+    """The formula for the frequency is right."""
     assert frequency(69) == 440
     assert frequency(81) == 880  # one octave higher is double
 
 
 @pytest.mark.parametrize("style", STYLES)  # runs once for every style
 def test_length_and_volume(style):
+    """The sound has the right length and a good volume, in every style."""
     sound = render(MELODY, CHORDS, style)
     assert len(sound) == round((2 + ROOM_SECONDS) * SR)  # 2 seconds of music + the time of the echo
     assert 0.5 < np.max(np.abs(sound)) <= 1  # loud enough, but never distorted
@@ -27,6 +29,7 @@ def test_length_and_volume(style):
 
 @pytest.mark.parametrize("wave", ["sine", "triangle", "square", "saw", "epiano"])
 def test_pitch_and_no_clicks(wave):
+    """Every wave plays the right note, without clicks at the start and at the end."""
     sound = note(69, 1, {"wave": wave, "volume": 1, "attack": 0.01, "decay": 5, "octave": 0})
     strongest = np.argmax(np.abs(np.fft.rfft(sound)))  # the strongest frequency, in Hz
     assert strongest == 440
@@ -35,6 +38,7 @@ def test_pitch_and_no_clicks(wave):
 
 @pytest.mark.parametrize("name", INSTRUMENTS)
 def test_instruments(name):
+    """Every instrument plays the right note and changes the sound."""
     sound = note(69, 1, {"wave": name, "volume": 1, "attack": 0.01, "decay": 5, "octave": 0})
     strongest = np.argmax(np.abs(np.fft.rfft(sound)))
     assert abs(strongest - 440) <= 3  # vibrato moves the pitch a little
@@ -45,6 +49,7 @@ def test_instruments(name):
 
 
 def test_order_of_the_arpeggios():
+    """The arpeggios play the notes in the right order."""
     # A chord of 3 seconds with a beat of 1 second: 6 steps of half a second.
     up = chord_notes([48, 52, 55], 3, 1, "arpeggio_up")
     assert [midi for start, duration, midi in up] == [48, 52, 55, 48, 52, 55]
@@ -54,6 +59,7 @@ def test_order_of_the_arpeggios():
 
 @pytest.mark.parametrize("mode", PLAYING_MODES)
 def test_playing_modes(mode):
+    """Every mode plays only notes of the chord, and never after the end of the chord."""
     for length in [2, 0.75, 0.25]:  # also chords that are not a whole number of beats
         for start, duration, midi in chord_notes([48, 52, 55], length, 0.5, mode):
             assert midi in [48, 52, 55]  # only the notes of the chord
@@ -65,6 +71,7 @@ def test_playing_modes(mode):
 
 
 def test_same_input_gives_the_same_sound():
+    """Two times the same input gives two times the same sound."""
     assert np.array_equal(render(MELODY, CHORDS), render(MELODY, CHORDS))
 
 
@@ -77,6 +84,7 @@ def one_channel(name, volume, reverb=0):
 
 @pytest.mark.parametrize("name", MIXER)
 def test_volume_of_a_channel(name):
+    """The volume slider of every channel works."""
     full = render(MELODY, CHORDS, mixer=one_channel(name, 1))
     half = render(MELODY, CHORDS, mixer=one_channel(name, 0.5))
     off = render(MELODY, CHORDS, mixer=one_channel(name, 0, reverb=1))
@@ -87,6 +95,7 @@ def test_volume_of_a_channel(name):
 
 @pytest.mark.parametrize("name", MIXER)
 def test_reverb_of_a_channel(name):
+    """The reverb slider of every channel works."""
     dry = render(MELODY, CHORDS, mixer=one_channel(name, 1))
     wet = render(MELODY, CHORDS, mixer=one_channel(name, 1, reverb=1))
     assert not np.allclose(wet, dry, atol=0.001)  # the reverb of this channel changes the sound
@@ -94,4 +103,5 @@ def test_reverb_of_a_channel(name):
 
 
 def test_nothing_to_play():
+    """Without notes the engine gives an empty sound, not an error."""
     assert len(render([], [])) == 0

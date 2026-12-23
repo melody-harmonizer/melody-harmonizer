@@ -252,6 +252,7 @@ NOISE = np.random.default_rng(0).uniform(-1, 1, SR)
 
 
 def kick():
+    """WHAT HAPPENS: makes the low drum. The frequency falls quickly from high to low: "boom"."""
     n = round(0.25 * SR)
     time = np.arange(n) / SR
     freq = 50 + 100 * np.exp(-time / 0.03)          # from 150 Hz down to 50 Hz
@@ -260,11 +261,13 @@ def kick():
 
 
 def snare():
+    """WHAT HAPPENS: makes the snare drum, from noise that fades fast."""
     n = round(0.18 * SR)
     return 0.20 * NOISE[:n] * envelope(n, 0.001, 0.05)
 
 
 def hat():
+    """WHAT HAPPENS: makes the hi-hat, a very short and bright noise: "ts"."""
     n = round(0.06 * SR)
     bright = np.diff(NOISE[: n + 1])                # difference between neighbours: keeps the high sounds
     return 0.06 * bright * envelope(n, 0.001, 0.015)

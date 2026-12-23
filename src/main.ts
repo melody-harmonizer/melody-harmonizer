@@ -265,6 +265,7 @@ function playbackEnded() {
   stopBtn.disabled = true;
 }
 
+/** Stops the sound. playId goes up, so a sound that Python is still making is not played later. */
 function stopPlayback() {
   playId++;
   stopMelody();
@@ -299,6 +300,12 @@ function makeScore(chords: PlaybackChord[], g: Grid): Score {
   };
 }
 
+/**
+ * The "Listen with chords" button:
+ *   1. collects the chords that the user chose
+ *   2. asks Python to make the sound, and waits for it (await)
+ *   3. plays the sound
+ */
 playBtn.onclick = async () => {
   playId++;
   const id = playId;
@@ -310,7 +317,7 @@ playBtn.onclick = async () => {
   try {
     setStatus("Making the sound… (the first time Python has to load)");
     const samples = await renderScore(makeScore(chords, g));
-    if (id !== playId) return;
+    if (id !== playId) return; // Stop was pressed while Python was working
     setStatus("Playing.");
     playSamples(samples, ENGINE_SAMPLE_RATE, () => {
       playbackEnded();
