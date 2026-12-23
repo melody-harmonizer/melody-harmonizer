@@ -56,9 +56,9 @@ These are two separate choices:
 
 ## The mixer
 
-`render()` makes four separate tracks: melody, chords, bass and drums. `mix()` multiplies each track by the number of its slider and sums them. 0% = off, 100% = normal.
+`render()` makes four separate tracks, called channels: melody, chords, bass and drums. Every channel has a volume (0% = off, 100% = normal) and its own reverb. `mix()` multiplies each channel by its volume and sums them.
 
-Reverb is the echo of a room: `reverb()` adds many quiet copies of the sound, each one a little later. Only the melody and the chords get it, so the bass and the rhythm stay clear.
+Reverb is the echo of a room: `reverb()` adds many quiet copies of the sound, each one a little later. There is one room, and the reverb slider of a channel says how much of that channel is sent to it. Bass and drums start at 0%, so the low sounds and the rhythm stay clear.
 
 If the sum is too loud, the whole piece is made quieter, so it is never distorted.
 

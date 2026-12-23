@@ -16,6 +16,12 @@ import { renderWithServer } from "./server/serverEngine";
 /** Samples in one second. TO CHANGE IT: it must be the same number as SR in synth.py. */
 export const ENGINE_SAMPLE_RATE = 44100;
 
+/** One channel of the mixer. For the volume 1 is normal; the reverb goes from 0 to 1. */
+export interface Channel {
+  volume: number;
+  reverb: number;
+}
+
 /**
  * What we send to Python.
  * The names must be the same as the inputs of render() in synth.py.
@@ -29,7 +35,7 @@ export interface Score {
   melody_instrument: string; // a name from INSTRUMENTS in synth.py, or "style"
   chord_instrument: string;
   playing_mode: string; // a name from PLAYING_MODES in synth.py
-  mixer: { melody: number; chords: number; bass: number; drums: number; reverb: number }; // 1 = normal volume
+  mixer: { melody: Channel; chords: Channel; bass: Channel; drums: Channel };
 }
 
 /** The names of the two versions. They are the values of the "engine" list in index.html. */

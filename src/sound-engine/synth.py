@@ -369,16 +369,21 @@ def soften(track, cutoff):
 # 6. MIXER AND REVERB
 #
 # WHAT HAPPENS: the melody, the chords, the bass and the drums are made on four
-# separate tracks. The mixer multiplies each track by a number, and then sums them.
+# separate tracks, called channels. Every channel has two controls:
 #
-#   0 = silence,  1 = normal volume,  1.5 = louder
-#   reverb is the amount of echo:  0 = dry sound,  1 = a lot of echo
+#   volume   0 = silence,   1 = normal volume,  1.5 = louder
+#   reverb   0 = dry sound, 1 = a lot of echo
 #
 # These are the values used when the page does not send any. The page sends the
 # values of the sliders in the "Mixer" part of the Sound panel.
 # TO CHANGE WHERE A SLIDER STARTS: change its `value` in index.html.
 # ===========================================================================
-MIXER = {"melody": 1, "chords": 1, "bass": 1, "drums": 1, "reverb": 0}
+MIXER = {
+    "melody": {"volume": 1, "reverb": 0},
+    "chords": {"volume": 1, "reverb": 0},
+    "bass":   {"volume": 1, "reverb": 0},
+    "drums":  {"volume": 1, "reverb": 0},
+}
 
 MASTER = 0.55           # the volume of everything together. TO CHANGE IT: bigger = louder
 
@@ -406,18 +411,20 @@ def reverb(track):
 
 
 def mix(tracks, mixer):
-    """WHAT HAPPENS: joins the four tracks into one, using the values of the mixer.
+    """WHAT HAPPENS: joins the four channels into one track.
 
-    Only the melody and the chords get reverb. With echo on the bass and the
-    drums, the low sounds and the rhythm become confused.
-    TO GIVE REVERB ALSO TO THE DRUMS: add mixer["drums"] * tracks["drums"] to `wet`.
+    dry  the sum of all the channels, each one multiplied by its volume
+    wet  what we send to the reverb: a channel with reverb 0 sends nothing
+    There is only one room, but every channel decides how much of it to use.
+    So we compute the echo one time, not four times.
     """
-    wet = mixer["melody"] * tracks["melody"] + mixer["chords"] * tracks["chords"]
-    dry = mixer["bass"] * tracks["bass"] + mixer["drums"] * tracks["drums"]
-    result = wet + dry
-    if mixer["reverb"] > 0:
-        result = result + mixer["reverb"] * reverb(wet)
-    return result
+    dry = 0
+    wet = 0
+    for name, channel in mixer.items():
+        sound = channel["volume"] * tracks[name]
+        dry = dry + sound
+        wet = wet + channel["reverb"] * sound
+    return dry + reverb(wet)
 
 
 # ===========================================================================
@@ -437,7 +444,7 @@ def render(melody, chords, style="pop", beat=0.5,
             a name from INSTRUMENTS, or "style" for the sound of the style
     playing_mode
             a name from PLAYING_MODES: how the chords are played
-    mixer   the volume of each part and the reverb, like MIXER above
+    mixer   the volume and the reverb of each channel, like MIXER above
     All the times are in seconds, counted from the first bar.
 
     TO ADD A NEW INPUT: add it here, and add the same name to Score in engine.ts.
@@ -452,11 +459,9 @@ def render(melody, chords, style="pop", beat=0.5,
     if not ends:
         return np.zeros(0, dtype=np.float32)        # nothing to play
     end = max(ends)
-    seconds = end + 0.3                             # 0.3 seconds more, so the end is not cut
-    if mixer["reverb"] > 0:
-        seconds = end + ROOM_SECONDS                # more time, so we hear the last echo
+    seconds = end + ROOM_SECONDS                    # more time at the end, to hear the last echo
     tracks = {}
-    for name in ["melody", "chords", "bass", "drums"]:
+    for name in mixer:                              # melody, chords, bass, drums
         tracks[name] = np.zeros(round(seconds * SR))
 
     # Step 2: the melody.

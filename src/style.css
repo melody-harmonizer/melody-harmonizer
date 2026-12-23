@@ -52,12 +52,14 @@ summary { cursor: pointer; }
 .fields { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
 .fields label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
 .fields label.check { display: flex; gap: 8px; align-items: center; }
-/* The mixer: every row is name, slider, number. */
+/* The mixer: four channels side by side. In a channel, from top to bottom: name, volume, reverb. */
 h3 { font-size: 14px; margin: 18px 0 8px; font-weight: 600; }
-.mixer { display: grid; gap: 6px; max-width: 440px; }
-.mixer label { display: grid; grid-template-columns: 70px 1fr 48px; gap: 12px; align-items: center; font-size: 14px; color: var(--muted); }
-.mixer input { width: 100%; accent-color: var(--accent); }
-.mixer output { text-align: right; font-variant-numeric: tabular-nums; }
+.mixer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 440px; }
+.channel { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
+.channel input { width: 100%; margin: 0; accent-color: var(--accent); }
+.channel input.fader { writing-mode: vertical-lr; direction: rtl; width: 24px; height: 150px; } /* these two rules make the slider vertical, with 0 at the bottom */
+.channel output, .channel small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.channel small { margin-top: 8px; }
 input[type="number"], select {
   font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--bg); color: var(--ink);

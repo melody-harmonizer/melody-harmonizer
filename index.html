@@ -85,14 +85,34 @@
           </label>
         </div>
         <h3>Mixer</h3>
-        <!-- One slider for each part: 0 = off, 100 = normal, 150 = louder. `value` is where the slider starts.
-             The numbers go to mix() in synth.py. Reverb is the echo of a room. -->
+        <!-- One channel for each part, like on a real mixer.
+             Tall slider = volume: 0 = off, 100 = normal, 150 = louder. Small slider = reverb, the echo of a room.
+             `value` is where a slider starts. The numbers go to mix() in synth.py. -->
         <div class="mixer">
-          <label>Melody <input id="mix-melody" type="range" min="0" max="150" value="100" /> <output id="mix-melody-value">100%</output></label>
-          <label>Chords <input id="mix-chords" type="range" min="0" max="150" value="100" /> <output id="mix-chords-value">100%</output></label>
-          <label>Bass <input id="mix-bass" type="range" min="0" max="150" value="100" /> <output id="mix-bass-value">100%</output></label>
-          <label>Drums <input id="mix-drums" type="range" min="0" max="150" value="100" /> <output id="mix-drums-value">100%</output></label>
-          <label>Reverb <input id="mix-reverb" type="range" min="0" max="100" value="20" /> <output id="mix-reverb-value">20%</output></label>
+          <div class="channel">
+            <b>Melody</b>
+            <input id="melody-volume" class="fader" type="range" min="0" max="150" value="100" aria-label="Melody volume" /><output>100%</output>
+            <small>Reverb</small>
+            <input id="melody-reverb" type="range" min="0" max="100" value="20" aria-label="Melody reverb" /><output>20%</output>
+          </div>
+          <div class="channel">
+            <b>Chords</b>
+            <input id="chords-volume" class="fader" type="range" min="0" max="150" value="100" aria-label="Chords volume" /><output>100%</output>
+            <small>Reverb</small>
+            <input id="chords-reverb" type="range" min="0" max="100" value="20" aria-label="Chords reverb" /><output>20%</output>
+          </div>
+          <div class="channel">
+            <b>Bass</b>
+            <input id="bass-volume" class="fader" type="range" min="0" max="150" value="100" aria-label="Bass volume" /><output>100%</output>
+            <small>Reverb</small>
+            <input id="bass-reverb" type="range" min="0" max="100" value="0" aria-label="Bass reverb" /><output>0%</output>
+          </div>
+          <div class="channel">
+            <b>Drums</b>
+            <input id="drums-volume" class="fader" type="range" min="0" max="150" value="100" aria-label="Drums volume" /><output>100%</output>
+            <small>Reverb</small>
+            <input id="drums-reverb" type="range" min="0" max="100" value="0" aria-label="Drums reverb" /><output>0%</output>
+          </div>
         </div>
         <p class="hint">Changes are heard the next time you press "Listen with chords".</p>
       </section>

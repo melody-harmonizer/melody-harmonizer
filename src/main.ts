@@ -271,6 +271,11 @@ function stopPlayback() {
   playbackEnded();
 }
 
+/** Reads the two sliders of a mixer channel. They go up to 150 and 100; Python wants 1 for 100%, so we divide by 100. */
+function channel(name: string) {
+  return { volume: Number(val(name + "-volume")) / 100, reverb: Number(val(name + "-reverb")) / 100 };
+}
+
 /**
  * Prepares what synth.py needs.
  * Python counts the time from the first bar, so the grid offset is subtracted.
@@ -290,14 +295,7 @@ function makeScore(chords: PlaybackChord[], g: Grid): Score {
     melody_instrument: val("melody-instrument"),
     chord_instrument: val("chord-instrument"),
     playing_mode: val("playing-mode"),
-    // The sliders go from 0 to 150. Python wants 1 as the normal volume, so we divide by 100.
-    mixer: {
-      melody: Number(val("mix-melody")) / 100,
-      chords: Number(val("mix-chords")) / 100,
-      bass: Number(val("mix-bass")) / 100,
-      drums: Number(val("mix-drums")) / 100,
-      reverb: Number(val("mix-reverb")) / 100,
-    },
+    mixer: { melody: channel("melody"), chords: channel("chords"), bass: channel("bass"), drums: channel("drums") },
   };
 }
 
@@ -334,9 +332,9 @@ playBtn.onclick = async () => {
   }
 };
 
-/** Mixer: writes the number next to a slider while it moves. */
-for (const id of ["mix-melody", "mix-chords", "mix-bass", "mix-drums", "mix-reverb"]) {
-  $(id).addEventListener("input", () => { $(id + "-value").textContent = val(id) + "%"; });
+/** Mixer: writes the number of a slider while it moves. The <output> is right after its slider. */
+for (const slider of document.querySelectorAll<HTMLInputElement>(".mixer input")) {
+  slider.addEventListener("input", () => { slider.nextElementSibling!.textContent = slider.value + "%"; });
 }
 
 stopBtn.onclick = () => {
