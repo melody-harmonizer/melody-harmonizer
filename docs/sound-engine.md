@@ -17,7 +17,7 @@ src/sound-engine/
 
 ## What happens when you press "Listen with chords"
 
-1. `main.ts` collects the notes, the chords, the style and the tempo.
+1. `main.ts` collects the notes, the chords, the tempo and the choices of the Sound panel.
 2. `engine.ts` sends them to the version chosen in the page.
 3. `render()` in `synth.py` makes the sound.
 4. `playback.ts` plays it. If Python is not available, it plays the simple sound instead.
@@ -39,9 +39,18 @@ src/sound-engine/
 | add a style | `STYLES`, and the `style` list in `index.html` |
 | an instrument (piano, guitar, violin, cello, strings) | `INSTRUMENTS` in `synth.py` |
 | add an instrument | `INSTRUMENTS`, and the two instrument lists in `index.html` |
+| how the chords are played (together, strum, arpeggio...) | `chord_notes()` in `synth.py` |
+| add a playing mode | `PLAYING_MODES` and `chord_notes()`, and the `playing-mode` list in `index.html` |
 | add a type of wave | `oscillator()` in `synth.py` |
 | the version of Pyodide | `PYODIDE_URL` in `pyodideEngine.ts` |
 | the port of the server | `PORT` in `server.py` and `SERVER_URL` in `serverEngine.ts` |
+
+## Sound and playing mode
+
+These are two separate choices:
+
+- **Style and instruments** decide the sound (and the drums).
+- **Playing mode** decides when each note of a chord starts. The bass always plays the root once per chord.
 
 ## Limits
 

@@ -8,8 +8,9 @@ The steps, from top to bottom of this file:
   1. STYLES and INSTRUMENTS   the settings of every sound
   2. ONE NOTE     frequency -> wave -> volume over time
   3. DRUMS        kick, snare and hat
-  4. THE TRACK    puts sounds in their place in time
-  5. RENDER       makes the whole piece, using all the parts above
+  4. PLAYING MODES   how a chord is played: together, strum, arpeggio...
+  5. THE TRACK    puts sounds in their place in time
+  6. RENDER       makes the whole piece, using all the parts above
 
 A sound is a list of numbers (samples) between -1 and 1.
 We use numpy because it works on a whole list of numbers at once, which is fast.
@@ -35,7 +36,6 @@ SR = 44100
 #   attack   seconds to reach full volume: small = sharp start, big = soft start
 #   decay    seconds to fade: small = plucked, big = held
 #   octave   1 = one octave higher, -1 = one octave lower
-#   arpeggio False = chord notes together, True = one after the other
 #   cutoff   smaller = darker sound, bigger = brighter sound (in Hz)
 #   drums    x = hit, . = silence. Each symbol lasts half a beat, and the
 #            pattern starts again when it ends
@@ -48,7 +48,6 @@ STYLES = {
         "melody": {"wave": "triangle", "volume": 0.42, "attack": 0.01, "decay": 1.2, "octave": 0},
         "chords": {"wave": "saw", "volume": 0.13, "attack": 0.08, "decay": 4.0, "octave": 0},
         "bass": {"wave": "triangle", "volume": 0.30, "attack": 0.01, "decay": 1.5, "octave": -1},
-        "arpeggio": False,
         "cutoff": 5000,
         "drums": {"kick": "x.......", "snare": "..x.", "hat": "xx"},
     },
@@ -56,15 +55,13 @@ STYLES = {
         "melody": {"wave": "sine", "volume": 0.40, "attack": 0.03, "decay": 1.5, "octave": 0},
         "chords": {"wave": "epiano", "volume": 0.20, "attack": 0.01, "decay": 1.6, "octave": 0},
         "bass": {"wave": "sine", "volume": 0.34, "attack": 0.02, "decay": 1.2, "octave": -1},
-        "arpeggio": False,
         "cutoff": 2200,
         "drums": {"kick": "x....x..", "snare": "..x.", "hat": ".x"},
     },
     "chiptune": {
         "melody": {"wave": "square", "volume": 0.20, "attack": 0.002, "decay": 3.0, "octave": 0},
-        "chords": {"wave": "square", "volume": 0.18, "attack": 0.002, "decay": 0.15, "octave": 1},
+        "chords": {"wave": "square", "volume": 0.10, "attack": 0.002, "decay": 1.0, "octave": 1},
         "bass": {"wave": "triangle", "volume": 0.32, "attack": 0.002, "decay": 3.0, "octave": -1},
-        "arpeggio": True,
         "cutoff": 12000,
         "drums": {"kick": "x...", "snare": "..x.", "hat": "x"},
     },
@@ -217,7 +214,8 @@ def note(midi, seconds, sound):
     n = round(seconds * SR)
     freq = frequency(midi + 12 * sound["octave"])
     wave = oscillator(sound["wave"], freq, n)
-    return sound["volume"] * wave * envelope(n, sound["attack"], sound["decay"])
+    attack = min(sound["attack"], seconds / 4)      # a short note must not end before it is loud
+    return sound["volume"] * wave * envelope(n, attack, sound["decay"])
 
 
 def choose_sound(sound, name, volume):
@@ -277,7 +275,70 @@ DRUMS = {"kick": kick, "snare": snare, "hat": hat}
 
 
 # ===========================================================================
-# 4. THE TRACK: the empty tape where all the sounds are placed
+# 4. PLAYING MODES: how the notes of a chord are played
+#
+# The style and the instrument decide the SOUND. The playing mode decides WHEN
+# each note of the chord starts. The notes of the chord are always the same.
+#
+#   together          all the notes at the same time, held until the next chord
+#   beats             all the notes together, again on every beat
+#   strum             almost together, from low to high, like a hand on a guitar
+#   arpeggio_up       one note after the other:  C E G  C E G ...
+#   arpeggio_up_down  up and then down:          C E G E  C E G E ...
+#
+# TO ADD A MODE: add its name to PLAYING_MODES, write one more `if` in
+# chord_notes(), and add an <option> to the "playing-mode" list in index.html.
+# ===========================================================================
+PLAYING_MODES = ["together", "beats", "strum", "arpeggio_up", "arpeggio_up_down"]
+
+
+def how_many(length, step):
+    """WHAT HAPPENS: counts how many steps start inside `length` seconds.
+
+    ceil rounds up, so the last step is played also when it does not fit completely.
+    The 0.01 protects us from tiny rounding errors of the computer.
+    """
+    return int(np.ceil(length / step - 0.01))
+
+
+def chord_notes(midis, length, beat, mode):
+    """WHAT HAPPENS: makes the list of notes to play for one chord.
+
+    midis   the notes of the chord, from low to high
+    length  how long the chord lasts, in seconds
+    beat    how long one beat lasts, in seconds
+    Each note of the list is (start, duration, midi). Start 0 is the start of the chord.
+    """
+    if mode == "together":
+        return [(0, length, midi) for midi in midis]
+
+    if mode == "strum":
+        delay = 0.03                                # TO CHANGE IT: bigger = slower hand
+        return [(i * delay, length - i * delay, midi) for i, midi in enumerate(midis)]
+
+    if mode == "beats":
+        notes = []
+        for i in range(how_many(length, beat)):     # one time for every beat of the chord
+            start = i * beat
+            for midi in midis:
+                notes.append((start, min(beat, length - start), midi))
+        return notes
+
+    # The two arpeggios are the same, only the order of the notes changes.
+    order = midis
+    if mode == "arpeggio_up_down":
+        order = midis + midis[-2:0:-1]              # add the middle notes, from high to low
+    step = beat / 2                                 # TO CHANGE THE SPEED: beat / 4 is faster
+    notes = []
+    for i in range(how_many(length, step)):
+        start = i * step
+        duration = min(2 * step, length - start)    # 2 steps: each note rings over the next one
+        notes.append((start, duration, order[i % len(order)]))   # % goes back to the first note
+    return notes
+
+
+# ===========================================================================
+# 5. THE TRACK: the empty tape where all the sounds are placed
 # ===========================================================================
 
 def add(track, sound, start):
@@ -304,11 +365,11 @@ def soften(track, cutoff):
 
 
 # ===========================================================================
-# 5. RENDER: the main function, the only one called from outside this file
+# 6. RENDER: the main function, the only one called from outside this file
 # ===========================================================================
 
 def render(melody, chords, style="pop", beat=0.5, drums=True,
-           melody_instrument="style", chord_instrument="style"):
+           melody_instrument="style", chord_instrument="style", playing_mode="together"):
     """WHAT HAPPENS: makes the whole piece and returns its samples.
 
     melody  list of notes, for example  {"start": 0, "duration": 0.5, "midi": 60}
@@ -319,6 +380,8 @@ def render(melody, chords, style="pop", beat=0.5, drums=True,
     drums   True or False
     melody_instrument, chord_instrument
             a name from INSTRUMENTS, or "style" for the sound of the style
+    playing_mode
+            a name from PLAYING_MODES: how the chords are played
     All the times are in seconds, counted from the first bar.
 
     TO ADD A NEW INPUT: add it here, and add the same name to Score in engine.ts.
@@ -344,14 +407,8 @@ def render(melody, chords, style="pop", beat=0.5, drums=True,
         length = c["end"] - c["start"]
         add(track, note(c["midis"][0], length, settings["bass"]), c["start"])
 
-        if settings["arpeggio"]:                    # one note after the other
-            step = beat / 4                         # TO CHANGE THE SPEED: beat / 2 is slower
-            for i in range(round(length / step)):
-                midi = c["midis"][i % len(c["midis"])]    # % goes back to the first note
-                add(track, note(midi, step, chord_sound), c["start"] + i * step)
-        else:                                       # all the notes together
-            for midi in c["midis"]:
-                add(track, note(midi, length, chord_sound), c["start"])
+        for start, duration, midi in chord_notes(c["midis"], length, beat, playing_mode):
+            add(track, note(midi, duration, chord_sound), c["start"] + start)
 
     # Step 4: the drums. We read the pattern one symbol at a time, every half beat.
     if drums:

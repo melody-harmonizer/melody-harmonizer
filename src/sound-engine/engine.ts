@@ -29,6 +29,7 @@ export interface Score {
   drums: boolean;
   melody_instrument: string; // a name from INSTRUMENTS in synth.py, or "style"
   chord_instrument: string;
+  playing_mode: string; // a name from PLAYING_MODES in synth.py
 }
 
 /** The names of the two versions. They are the values of the "engine" list in index.html. */

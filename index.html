@@ -65,6 +65,16 @@
               <option value="strings">String orchestra</option>
             </select>
           </label>
+          <!-- How the notes of a chord are played. To add a mode: see PLAYING_MODES in synth.py. -->
+          <label>Playing mode
+            <select id="playing-mode">
+              <option value="together">Chord, all together</option>
+              <option value="beats">Chord on every beat</option>
+              <option value="strum">Strum</option>
+              <option value="arpeggio_up">Arpeggio up</option>
+              <option value="arpeggio_up_down">Arpeggio up and down</option>
+            </select>
+          </label>
           <!-- Where the sound is made. Both Python choices use the same src/sound-engine/synth.py. -->
           <label>Sound engine
             <select id="engine">
