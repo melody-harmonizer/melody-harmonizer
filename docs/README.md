@@ -2,7 +2,7 @@
 
 Sing or upload a melody → note cleanup → key detection → chord progression chosen with Viterbi Algorithm and customizable rules.
 
-TypeScript + Vite + Basic Pitch. No backend.
+TypeScript + Vite + Basic Pitch, and a sound engine in Python. No backend is needed: Python runs in the browser with Pyodide.
 
 ## Run it
 npm install        # postinstall copies the Basic Pitch model into public/model
@@ -21,6 +21,7 @@ npm run build
 | Viterbi path search | src/core/viterbi.ts |
 | metronome and count-in | src/audio/metronome.ts |
 | playback of melody + chords | src/audio/playback.ts |
+| the sounds, the styles and the drums | src/sound-engine/synth.py ([guide](sound-engine.md)) |
 | piano roll drawing | src/ui/pianoRoll.ts |
 
 ## File guides

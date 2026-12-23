@@ -37,6 +37,26 @@
         <span id="status" role="status">Ready.</span>
       </section>
 
+      <section class="panel">
+        <h2>Sound</h2>
+        <div class="fields">
+          <!-- To add a style: add it to STYLES in synth.py, then add an option here with the same value. -->
+          <label>Style
+            <select id="style"><option value="pop">Pop</option><option value="lofi">Lo-Fi</option><option value="chiptune">Chiptune</option></select>
+          </label>
+          <!-- Where the sound is made. Both Python choices use the same src/sound-engine/synth.py. -->
+          <label>Sound engine
+            <select id="engine">
+              <option value="pyodide">Python in the browser (Pyodide)</option>
+              <option value="server">Python server (WebSocket)</option>
+              <option value="simple">Simple (no Python)</option>
+            </select>
+          </label>
+          <label class="check"><input id="drums" type="checkbox" checked /> Drums</label>
+        </div>
+        <p class="hint">Changes are heard the next time you press "Listen with chords".</p>
+      </section>
+
       <canvas id="roll" aria-label="Recognised notes and chords"></canvas>
 
       <section class="panel">

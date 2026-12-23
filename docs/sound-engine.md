@@ -1,0 +1,47 @@
+# The sound engine
+
+It turns the melody and the chords into sound. It does not choose notes or chords: that is the job of `src/core/`.
+
+```
+src/sound-engine/
+  synth.py          makes the sound (shared by the two versions)
+  test_synth.py     tests of synth.py
+  engine.ts         chooses one of the two versions
+  pyodide/          version 1: Python inside the browser
+    pyodideEngine.ts
+  server/           version 2: Python on a computer
+    server.py
+    serverEngine.ts
+    requirements.txt
+```
+
+## What happens when you press "Listen with chords"
+
+1. `main.ts` collects the notes, the chords, the style and the tempo.
+2. `engine.ts` sends them to the version chosen in the page.
+3. `render()` in `synth.py` makes the sound.
+4. `playback.ts` plays it. If Python is not available, it plays the simple sound instead.
+
+## The two versions
+
+| | Pyodide | Python server |
+|---|---|---|
+| Python runs | inside the page | on your computer |
+| Notes are sent with | `py.globals` | a WebSocket |
+| Works on GitHub Pages | yes | only if the server runs on the same computer |
+| Weak point | the first time it downloads some MB | the server must be started |
+
+## What to change, and where
+
+| I want to change... | Where |
+|---|---|
+| a sound, a volume, a drum pattern | `STYLES` in `synth.py` |
+| add a style | `STYLES`, and the `style` list in `index.html` |
+| add a type of wave | `oscillator()` in `synth.py` |
+| the version of Pyodide | `PYODIDE_URL` in `pyodideEngine.ts` |
+| the port of the server | `PORT` in `server.py` and `SERVER_URL` in `serverEngine.ts` |
+
+## Limits
+
+- The sound is made completely before it is played, so it is not real time.
+- The drums follow the BPM of the page. If the BPM is wrong, they are out of time with the melody.

@@ -2,10 +2,11 @@ import { decodeToMono } from "./audio/decode";
 import { MicRecorder } from "./audio/recorder";
 import { startMetronome, type MetroHandle } from "./audio/metronome";
 import { transcribe } from "./audio/transcriber";
-import { playMelody, stopMelody } from "./audio/playback";
+import { ENGINE_SAMPLE_RATE, renderScore, type EngineName, type Score } from "./sound-engine/engine";
+import { playMelody, playSamples, stopMelody, type PlaybackChord } from "./audio/playback";
 import { DEFAULT_CLEANUP, cleanupMonophonic } from "./core/cleanup";
 import { PITCH_CLASS_NAMES, detectKey } from "./core/keyDetection";
-import { BEATS_PER_BAR, segment, type Grid, type TimeSig } from "./core/grid";
+import { BEATS_PER_BAR, beatSeconds, segment, type Grid, type TimeSig } from "./core/grid";
 import { MODE_SHORT, type ModeName } from "./core/modes";
 import {
   chordMidi, harmonize, scalePcs,
@@ -212,7 +213,7 @@ function resetRecordButton() {
 recBtn.onclick = async () => {
   try {
     if (!recording) {
-      stopMelody();
+      stopPlayback();
       const g = grid();
       await recorder.start();
       metro = startMetronome(g.bpm, BEATS_PER_BAR[g.timeSig], $<HTMLInputElement>("click").checked);
@@ -249,22 +250,83 @@ $<HTMLInputElement>("file").onchange = async (e) => {
   input.value = "";
 };
 
+// ---------------------------------------------------------------------------
+// PLAYBACK: sends the notes to the sound engine and plays the answer.
+// TO CHANGE THE SOUND: see src/sound-engine/synth.py.
+// ---------------------------------------------------------------------------
+
+// Goes up at every play and stop. If it changed while Python was working, the
+// user pressed Stop in the meantime, and the answer must not be played.
+let playId = 0;
+
 /** Called when playback finishes or is stopped: re-enable Listen, disable Stop. */
 function playbackEnded() {
   playBtn.disabled = harmony.length === 0;
   stopBtn.disabled = true;
 }
 
-playBtn.onclick = () => {
+function stopPlayback() {
+  playId++;
+  stopMelody();
+  playbackEnded();
+}
+
+/**
+ * Prepares what synth.py needs.
+ * Python counts the time from the first bar, so the grid offset is subtracted.
+ */
+function makeScore(chords: PlaybackChord[], g: Grid): Score {
+  const notes = [];
+  for (const n of melody) {
+    const start = Math.max(n.start, g.offset); // what comes before the first bar is cut
+    const end = n.start + n.duration;
+    if (end > start) notes.push({ start: start - g.offset, duration: end - start, midi: n.midi });
+  }
+  return {
+    melody: notes,
+    chords: chords.map((c) => ({ start: c.start - g.offset, end: c.end - g.offset, midis: c.midis })),
+    style: val("style"),
+    beat: beatSeconds(g),
+    drums: $<HTMLInputElement>("drums").checked,
+  };
+}
+
+playBtn.onclick = async () => {
+  playId++;
+  const id = playId;
   playBtn.disabled = true;
   stopBtn.disabled = false;
+  const g = grid();
   const chords = harmony.map((w, i) => ({ start: w.start, end: w.end, midis: chordMidi(w.choices[pick[i]]) }));
-  playMelody(melody, chords, grid().offset, playbackEnded);
+  const engine = val("engine");
+
+  // "Simple": the browser plays the notes by itself, without Python.
+  if (engine === "simple") {
+    playMelody(melody, chords, g.offset, playbackEnded);
+    return;
+  }
+
+  try {
+    setStatus("Making the sound… (the first time Python has to load)");
+    const samples = await renderScore(engine as EngineName, makeScore(chords, g));
+    if (id !== playId) return;
+    setStatus("Playing.");
+    playSamples(samples, ENGINE_SAMPLE_RATE, () => {
+      playbackEnded();
+      setStatus("Ready.");
+    });
+  } catch (err) {
+    // Python is not available: say why, and play the simple sound.
+    if (id !== playId) return;
+    console.error(err);
+    setStatus(`${err instanceof Error ? err.message : String(err)}. Playing the simple sound instead.`);
+    playMelody(melody, chords, g.offset, playbackEnded);
+  }
 };
 
 stopBtn.onclick = () => {
-  stopMelody();
-  playbackEnded();
+  stopPlayback();
+  setStatus("Stopped.");
 };
 
 for (const id of ["bpm", "sig", "shift", "wpb", "ctype"]) {

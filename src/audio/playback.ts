@@ -42,6 +42,23 @@ export function playMelody(notes: MelodyNote[], chords: PlaybackChord[], origin:
   stopTimer = window.setTimeout(onEnd, (end - origin) * 1000 + 200);
 }
 
+/**
+ * Plays the samples made by the Python sound engine.
+ * The samples go into a buffer (a piece of sound in memory), and the browser plays it.
+ */
+export function playSamples(samples: Float32Array<ArrayBuffer>, sampleRate: number, onEnd: () => void): void {
+  stopMelody();
+  if (samples.length === 0) return onEnd();
+  ctx = new AudioContext();
+  const buffer = ctx.createBuffer(1, samples.length, sampleRate); // 1 channel = mono
+  buffer.copyToChannel(samples, 0);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(ctx.destination); // the speakers
+  source.start();
+  stopTimer = window.setTimeout(onEnd, buffer.duration * 1000 + 200);
+}
+
 export function stopMelody(): void {
   window.clearTimeout(stopTimer);
   void ctx?.close();
