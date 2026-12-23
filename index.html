@@ -28,8 +28,12 @@
 
       <section class="controls">
         <button id="rec" type="button">Record</button>
+        <!-- Cancel: hidden until a recording is running; it drops the recording without transcribing it. -->
+        <button id="cancel" type="button" hidden>Cancel</button>
         <label class="file">Load audio<input id="file" type="file" accept="audio/*" /></label>
         <button id="play" type="button" disabled>Listen with chords</button>
+        <!-- Stop: disabled until playback starts; it stops the sound. -->
+        <button id="stop" type="button" disabled>Stop</button>
         <span id="status" role="status">Ready.</span>
       </section>
 
@@ -44,8 +48,8 @@
       <section class="panel">
         <h2>Harmonisation</h2>
         <div class="fields">
+          <!-- The "Show all keys" checkbox was removed: the Key list now only offers the detected/suggested keys. -->
           <label>Key <select id="key"></select></label>
-          <label class="check"><input id="allkeys" type="checkbox" /> Show all keys</label>
           <label>Chords <select id="ctype"><option value="triad">Triads</option><option value="seventh">Sevenths</option></select></label>
           <label>Chord changes per bar <select id="wpb"><option value="1">1 chord</option><option value="2">2 chords</option></select></label>
         </div>

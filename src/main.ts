@@ -6,7 +6,7 @@ import { playMelody, stopMelody } from "./audio/playback";
 import { DEFAULT_CLEANUP, cleanupMonophonic } from "./core/cleanup";
 import { PITCH_CLASS_NAMES, detectKey } from "./core/keyDetection";
 import { BEATS_PER_BAR, segment, type Grid, type TimeSig } from "./core/grid";
-import { MODE_INTERVALS, MODE_ORDER, MODE_SHORT, type ModeName } from "./core/modes";
+import { MODE_SHORT, type ModeName } from "./core/modes";
 import {
   chordMidi, harmonize, scalePcs,
   type ChordType, type HarmonizedWindow,
@@ -17,10 +17,11 @@ import { drawPianoRoll } from "./ui/pianoRoll";
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const val = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id).value;
 const recBtn = $<HTMLButtonElement>("rec");
+const cancelBtn = $<HTMLButtonElement>("cancel"); // cancels an ongoing recording
 const playBtn = $<HTMLButtonElement>("play");
+const stopBtn = $<HTMLButtonElement>("stop"); // stops playback
 const statusEl = $("status");
 const keySelect = $<HTMLSelectElement>("key");
-const allKeys = $<HTMLInputElement>("allkeys");
 
 const recorder = new MicRecorder();
 let metro: MetroHandle | null = null;
@@ -66,6 +67,8 @@ function suggested(): KeyCandidate[] {
   return list.sort((a, b) => b.score - a.score);
 }
 
+// Builds the Key dropdown. The old "Show all keys" option was removed, so only the
+// suggested keys (plus the one currently selected) are offered, never out-of-context keys.
 function buildKeySelect() {
   const groups: HTMLOptGroupElement[] = [];
   const list = suggested();
@@ -74,18 +77,6 @@ function buildKeySelect() {
     g.label = "Suggested";
     g.append(...list.map((c) => new Option(c.label, keyValue(c.tonic, c.mode))));
     groups.push(g);
-  }
-
-  if (allKeys.checked) {
-    for (let root = 0; root < 12; root++) {
-      const g = document.createElement("optgroup");
-      g.label = `${PITCH_CLASS_NAMES[root]} major collection`;
-      for (let d = 0; d < 7; d++) {
-        const t = (root + MODE_INTERVALS.ionian[d]) % 12;
-        g.append(new Option(keyLabel(t, MODE_ORDER[d]), keyValue(t, MODE_ORDER[d])));
-      }
-      groups.push(g);
-    }
   }
 
   const current = keyValue(key.tonic, key.mode);
@@ -103,7 +94,6 @@ function buildKeySelect() {
 function refreshKeySelect() {
   const signature = [
     candidates.map((c) => `${c.tonic}:${c.mode}`).join(","),
-    String(allKeys.checked),
     keyValue(key.tonic, key.mode),
   ].join("|");
   if (signature === keySignature) return;
@@ -148,6 +138,7 @@ function render() {
     ? {
         t0: g.offset,
         t1: harmony[harmony.length - 1].end,
+        windowsPerBar: Number(val("wpb")),
         windows: harmony.map((w, i) => ({ start: w.start, end: w.end, label: w.choices[pick[i]].name })),
       }
     : undefined;
@@ -210,6 +201,14 @@ async function process(data: ArrayBuffer, offset: number) {
   }
 }
 
+/** Resets the record button and hides Cancel after a recording ends or is cancelled. */
+function resetRecordButton() {
+  recording = false;
+  recBtn.textContent = "Record";
+  recBtn.classList.remove("on");
+  cancelBtn.hidden = true;
+}
+
 recBtn.onclick = async () => {
   try {
     if (!recording) {
@@ -220,19 +219,27 @@ recBtn.onclick = async () => {
       recording = true;
       recBtn.textContent = "Stop";
       recBtn.classList.add("on");
+      cancelBtn.hidden = false;
       setStatus("Counting… then sing (the BPM stays as it is now).");
     } else {
-      recording = false;
-      recBtn.textContent = "Record";
-      recBtn.classList.remove("on");
       const offset = metro?.countInSeconds ?? 0;
       metro?.stop();
+      resetRecordButton();
       await process(await recorder.stop(), offset);
     }
   } catch (err) {
-    recording = false;
+    resetRecordButton();
     setStatus(`Microphone not available: ${err instanceof Error ? err.message : String(err)}`);
   }
+};
+
+/** Stops the microphone and throws the recording away, without transcribing it. */
+cancelBtn.onclick = async () => {
+  if (!recording) return;
+  metro?.stop();
+  resetRecordButton();
+  await recorder.stop();
+  setStatus("Recording cancelled.");
 };
 
 $<HTMLInputElement>("file").onchange = async (e) => {
@@ -242,10 +249,22 @@ $<HTMLInputElement>("file").onchange = async (e) => {
   input.value = "";
 };
 
+/** Called when playback finishes or is stopped: re-enable Listen, disable Stop. */
+function playbackEnded() {
+  playBtn.disabled = harmony.length === 0;
+  stopBtn.disabled = true;
+}
+
 playBtn.onclick = () => {
   playBtn.disabled = true;
+  stopBtn.disabled = false;
   const chords = harmony.map((w, i) => ({ start: w.start, end: w.end, midis: chordMidi(w.choices[pick[i]]) }));
-  playMelody(melody, chords, grid().offset, () => (playBtn.disabled = harmony.length === 0));
+  playMelody(melody, chords, grid().offset, playbackEnded);
+};
+
+stopBtn.onclick = () => {
+  stopMelody();
+  playbackEnded();
 };
 
 for (const id of ["bpm", "sig", "shift", "wpb", "ctype"]) {
@@ -255,11 +274,6 @@ for (const id of ["bpm", "sig", "shift", "wpb", "ctype"]) {
 keySelect.addEventListener("change", () => {
   key = parseKey(keySelect.value);
   harmonizeNow();
-  render();
-});
-
-allKeys.addEventListener("change", () => {
-  keySignature = "";
   render();
 });
 
