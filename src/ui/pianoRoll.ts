@@ -1,10 +1,19 @@
 import type { MelodyNote } from "../core/types";
 
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
+const NOTE_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+
+/** Name of a MIDI note, e.g. 60 -> "C4". */
+const noteName = (m: number) => `${NOTE_NAMES[((m % 12) + 12) % 12]}${Math.floor(m / 12) - 1}`;
+
+/** Width (px) of the left strip that holds the note names. */
+const GUTTER = 34;
 
 export interface RollView {
   t0: number;
   t1: number;
+  /** How many windows make up one bar; used to draw the bar lines stronger than the inner splits. */
+  windowsPerBar: number;
   windows: { start: number; end: number; label: string }[];
 }
 
@@ -43,7 +52,8 @@ export function drawPianoRoll(
   const t0 = view ? view.t0 : shown[0].start;
   const t1 = view ? view.t1 : shown[shown.length - 1].start + shown[shown.length - 1].duration;
   const pad = 12;
-  const xOf = (t: number) => pad + ((t - t0) / (t1 - t0 || 1)) * (w - pad * 2);
+  // Notes and grid lines start after the gutter, so the note names never overlap them.
+  const xOf = (t: number) => GUTTER + pad + ((t - t0) / (t1 - t0 || 1)) * (w - GUTTER - pad * 2);
 
   for (let m = lo; m <= hi; m++) {
     const pc = ((m % 12) + 12) % 12;
@@ -52,22 +62,36 @@ export function drawPianoRoll(
     g.fillRect(0, y, w, rowH);
     if (pc === tonic) {
       g.fillStyle = css("--accent");
-      g.fillRect(0, y, 3, rowH);
+      g.fillRect(GUTTER, y, 3, rowH);
+    }
+    // Note name in the gutter. When the rows are too thin to label them all, only the C's are named.
+    if (rowH >= 9 || pc === 0) {
+      g.fillStyle = css("--muted");
+      g.font = "10px system-ui";
+      g.textAlign = "left";
+      g.fillText(noteName(m), 4, y + rowH / 2 + 3);
     }
   }
 
-  for (const win of view?.windows ?? []) {
+  const windows = view?.windows ?? [];
+  const perBar = view?.windowsPerBar ?? 1;
+  windows.forEach((win, i) => {
     const x = xOf(win.start);
+    const isBarStart = i % perBar === 0;
     g.strokeStyle = css("--line");
+    g.lineWidth = isBarStart ? 1.5 : 1;        // a bar line is solid and bold,
+    g.setLineDash(isBarStart ? [] : [4, 4]);   // an inner split (half-bar) is a light dashed line.
     g.beginPath();
     g.moveTo(x, 0);
-    g.lineTo(x, h);
+    g.lineTo(x, rowsH);
     g.stroke();
     g.fillStyle = css("--ink");
     g.font = "500 13px system-ui";
     g.textAlign = "center";
     g.fillText(win.label, (x + xOf(win.end)) / 2, h - 9);
-  }
+  });
+  g.setLineDash([]);
+  g.lineWidth = 1;
   g.textAlign = "left";
 
   for (const n of shown) {
