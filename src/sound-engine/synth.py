@@ -64,6 +64,20 @@ STYLES = {
         "cutoff": 12000,
         "drums": {"kick": "x...", "snare": "..x.", "hat": "x"},
     },
+    "rock": {
+        "melody": {"wave": "saw", "volume": 0.30, "attack": 0.005, "decay": 3.0, "octave": 0},
+        "chords": {"wave": "square", "volume": 0.11, "attack": 0.005, "decay": 2.0, "octave": 0},
+        "bass": {"wave": "saw", "volume": 0.28, "attack": 0.005, "decay": 2.0, "octave": -1},
+        "cutoff": 6000,
+        "drums": {"kick": "x...xx..", "snare": "..x.", "hat": "xx"},
+    },
+    "ballad": {                                     # slow and soft: {} means no drums
+        "melody": {"wave": "piano", "volume": 0.38, "attack": 0.005, "decay": 1.5, "octave": 0},
+        "chords": {"wave": "strings", "volume": 0.18, "attack": 0.30, "decay": 10, "octave": 0},
+        "bass": {"wave": "sine", "volume": 0.28, "attack": 0.03, "decay": 3.0, "octave": -1},
+        "cutoff": 4000,
+        "drums": {},
+    },
 }
 
 
@@ -113,6 +127,16 @@ INSTRUMENTS = {
         "harmonics": [1, 0.6, 0.4, 0.3, 0.2, 0.15, 0.10],
         "damping": 0, "vibrato": 0.003, "players": [0.996, 1, 1.004],
         "attack": 0.20, "decay": 10, "octave": 0, "volume": 0.85,
+    },
+    "flute": {                                      # almost a pure sine, so it sounds soft
+        "harmonics": [1, 0.25, 0.10, 0.03],
+        "damping": 0, "vibrato": 0.004, "players": [1],
+        "attack": 0.06, "decay": 10, "octave": 0, "volume": 0.75,
+    },
+    "organ": {                                      # 0 = this harmonic is missing
+        "harmonics": [1, 0.8, 0.5, 0.5, 0, 0.3, 0, 0.3],
+        "damping": 0, "vibrato": 0, "players": [1],
+        "attack": 0.01, "decay": 10, "octave": 0, "volume": 0.5,
     },
 }
 

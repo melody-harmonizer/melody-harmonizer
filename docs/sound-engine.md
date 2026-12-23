@@ -28,7 +28,7 @@ There are two Listen buttons. "Listen with chords" (key: Space) plays everything
 |---|---|
 | a sound, a volume, a drum pattern | `STYLES` in `synth.py` |
 | add a style | `STYLES`, and the `style` list in `index.html` |
-| an instrument (piano, guitar, violin, cello, strings) | `INSTRUMENTS` in `synth.py` |
+| an instrument (piano, guitar, violin, cello, strings, flute, organ) | `INSTRUMENTS` in `synth.py` |
 | add an instrument | `INSTRUMENTS`, and the two instrument lists in `index.html` |
 | how the chords are played (together, strum, arpeggio...) | `chord_notes()` in `synth.py` |
 | add a playing mode | `PLAYING_MODES` and `chord_notes()`, and the `playing-mode` list in `index.html` |
