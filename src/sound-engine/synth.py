@@ -5,7 +5,7 @@ This file is shared. Both versions of the engine use it:
 - server/   Python runs on a computer, and the browser talks to it
 
 The steps, from top to bottom of this file:
-  1. STYLES       the settings of every sound
+  1. STYLES and INSTRUMENTS   the settings of every sound
   2. ONE NOTE     frequency -> wave -> volume over time
   3. DRUMS        kick, snare and hat
   4. THE TRACK    puts sounds in their place in time
@@ -29,7 +29,8 @@ SR = 44100
 # render() at the end of the file.
 #
 # TO CHANGE A SOUND: change a value and press "Listen with chords" again.
-#   wave     the type of sound: sine, triangle, square, saw, epiano
+#   wave     the type of sound: sine, triangle, square, saw, epiano,
+#            or the name of an instrument (see INSTRUMENTS below)
 #   volume   bigger = louder than the other parts
 #   attack   seconds to reach full volume: small = sharp start, big = soft start
 #   decay    seconds to fade: small = plucked, big = held
@@ -71,6 +72,56 @@ STYLES = {
 
 
 # ===========================================================================
+# INSTRUMENTS
+#
+# WHAT HAPPENS: again only settings. A real instrument never plays one single
+# sine: it plays many together. The first is the note we hear, the others are 2,
+# 3, 4... times higher, and they are called harmonics. How strong each harmonic
+# is, and how it changes over time, is what makes a piano different from a violin.
+#
+# TO CHANGE AN INSTRUMENT: change a value.
+#   harmonics  how strong each harmonic is. More and stronger = brighter sound
+#   damping    how fast the high harmonics disappear. A hit or plucked string
+#              (piano, guitar) gets darker over time; with a bow it does not (0)
+#   vibrato    how much the pitch moves up and down: 0 = none, 0.01 = a lot
+#   players    one number for each player. 1.004 = a little too high. Many
+#              players, never perfectly in tune, make the sound of an orchestra
+#   attack, decay, octave   the same as in STYLES
+#   volume     makes the instruments about equally loud
+#
+# TO ADD AN INSTRUMENT: copy one block, give it a new name, and add an <option>
+# with the same name to the two instrument lists in index.html.
+# ===========================================================================
+INSTRUMENTS = {
+    "piano": {
+        "harmonics": [1, 0.6, 0.35, 0.25, 0.15, 0.10, 0.06],
+        "damping": 1.5, "vibrato": 0, "players": [1],
+        "attack": 0.005, "decay": 1.0, "octave": 0, "volume": 0.9,
+    },
+    "guitar": {
+        "harmonics": [1, 0.8, 0.6, 0.4, 0.3, 0.2, 0.15, 0.10],
+        "damping": 4, "vibrato": 0, "players": [1],
+        "attack": 0.003, "decay": 0.6, "octave": 0, "volume": 1.0,
+    },
+    "violin": {
+        "harmonics": [1, 0.7, 0.6, 0.45, 0.35, 0.25, 0.20, 0.15, 0.10],
+        "damping": 0, "vibrato": 0.005, "players": [1],
+        "attack": 0.08, "decay": 10, "octave": 0, "volume": 0.5,
+    },
+    "cello": {
+        "harmonics": [1, 0.9, 0.6, 0.5, 0.3, 0.2, 0.10],
+        "damping": 0, "vibrato": 0.004, "players": [1],
+        "attack": 0.10, "decay": 10, "octave": -1, "volume": 0.5,
+    },
+    "strings": {
+        "harmonics": [1, 0.6, 0.4, 0.3, 0.2, 0.15, 0.10],
+        "damping": 0, "vibrato": 0.003, "players": [0.996, 1, 1.004],
+        "attack": 0.20, "decay": 10, "octave": 0, "volume": 0.85,
+    },
+}
+
+
+# ===========================================================================
 # 2. ONE NOTE
 # ===========================================================================
 
@@ -90,6 +141,9 @@ def oscillator(wave, freq, n):
     the extra sines are called harmonics, and they make the sound richer.
     TO ADD A NEW WAVE: add one more `if` with its name, then use that name in STYLES.
     """
+    if wave in INSTRUMENTS:
+        return instrument_wave(INSTRUMENTS[wave], freq, n)
+
     time = np.arange(n) / SR              # the time of every sample, in seconds
     angle = 2 * np.pi * freq * time       # one full turn (2 pi) for every repetition
 
@@ -118,6 +172,27 @@ def oscillator(wave, freq, n):
     return result
 
 
+def instrument_wave(instrument, freq, n):
+    """WHAT HAPPENS: makes n samples of a real instrument, by adding its harmonics.
+
+    TO CHANGE IT: change the values in INSTRUMENTS, not here.
+    """
+    time = np.arange(n) / SR
+    result = np.zeros(n)
+    for tuning in instrument["players"]:
+        # Vibrato: the frequency goes up and down 5.5 times a second.
+        # cumsum: the angle grows by the frequency of that moment, at every sample.
+        moving_freq = freq * tuning * (1 + instrument["vibrato"] * np.sin(2 * np.pi * 5.5 * time))
+        angle = 2 * np.pi * np.cumsum(moving_freq) / SR
+
+        for k, strength in enumerate(instrument["harmonics"], start=1):
+            if k * freq * 1.01 > SR / 2:            # too high for a computer to play (Nyquist)
+                break
+            fade = np.exp(-instrument["damping"] * (k - 1) * time)   # high harmonics fade first
+            result += strength * fade * np.sin(k * angle)
+    return result / len(instrument["players"])
+
+
 def envelope(n, attack, decay):
     """WHAT HAPPENS: makes the volume of a note over time, from 0 to 1.
 
@@ -143,6 +218,23 @@ def note(midi, seconds, sound):
     freq = frequency(midi + 12 * sound["octave"])
     wave = oscillator(sound["wave"], freq, n)
     return sound["volume"] * wave * envelope(n, sound["attack"], sound["decay"])
+
+
+def choose_sound(sound, name, volume):
+    """WHAT HAPPENS: replaces a sound of the style with an instrument.
+
+    name "style" means: keep the sound of the style, with its own volume.
+    """
+    if name == "style":
+        return sound
+    instrument = INSTRUMENTS[name]
+    return {
+        "wave": name,
+        "volume": volume * instrument["volume"],
+        "attack": instrument["attack"],
+        "decay": instrument["decay"],
+        "octave": instrument["octave"],
+    }
 
 
 # ===========================================================================
@@ -215,7 +307,8 @@ def soften(track, cutoff):
 # 5. RENDER: the main function, the only one called from outside this file
 # ===========================================================================
 
-def render(melody, chords, style="pop", beat=0.5, drums=True):
+def render(melody, chords, style="pop", beat=0.5, drums=True,
+           melody_instrument="style", chord_instrument="style"):
     """WHAT HAPPENS: makes the whole piece and returns its samples.
 
     melody  list of notes, for example  {"start": 0, "duration": 0.5, "midi": 60}
@@ -224,11 +317,16 @@ def render(melody, chords, style="pop", beat=0.5, drums=True):
     style   a name from STYLES
     beat    how long one beat lasts, in seconds
     drums   True or False
+    melody_instrument, chord_instrument
+            a name from INSTRUMENTS, or "style" for the sound of the style
     All the times are in seconds, counted from the first bar.
 
     TO ADD A NEW INPUT: add it here, and add the same name to Score in engine.ts.
     """
     settings = STYLES[style]
+    # TO MAKE THE CHORDS LOUDER when they are played by an instrument: raise 0.22.
+    melody_sound = choose_sound(settings["melody"], melody_instrument, volume=0.42)
+    chord_sound = choose_sound(settings["chords"], chord_instrument, volume=0.22)
 
     # Step 1: find where the music ends, and make an empty track of that length.
     ends = [m["start"] + m["duration"] for m in melody] + [c["end"] for c in chords]
@@ -239,7 +337,7 @@ def render(melody, chords, style="pop", beat=0.5, drums=True):
 
     # Step 2: the melody.
     for m in melody:
-        add(track, note(m["midi"], m["duration"], settings["melody"]), m["start"])
+        add(track, note(m["midi"], m["duration"], melody_sound), m["start"])
 
     # Step 3: for every chord, the bass (its root) and then its notes.
     for c in chords:
@@ -250,10 +348,10 @@ def render(melody, chords, style="pop", beat=0.5, drums=True):
             step = beat / 4                         # TO CHANGE THE SPEED: beat / 2 is slower
             for i in range(round(length / step)):
                 midi = c["midis"][i % len(c["midis"])]    # % goes back to the first note
-                add(track, note(midi, step, settings["chords"]), c["start"] + i * step)
+                add(track, note(midi, step, chord_sound), c["start"] + i * step)
         else:                                       # all the notes together
             for midi in c["midis"]:
-                add(track, note(midi, length, settings["chords"]), c["start"])
+                add(track, note(midi, length, chord_sound), c["start"])
 
     # Step 4: the drums. We read the pattern one symbol at a time, every half beat.
     if drums:

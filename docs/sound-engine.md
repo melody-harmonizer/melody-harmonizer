@@ -37,11 +37,14 @@ src/sound-engine/
 |---|---|
 | a sound, a volume, a drum pattern | `STYLES` in `synth.py` |
 | add a style | `STYLES`, and the `style` list in `index.html` |
+| an instrument (piano, guitar, violin, cello, strings) | `INSTRUMENTS` in `synth.py` |
+| add an instrument | `INSTRUMENTS`, and the two instrument lists in `index.html` |
 | add a type of wave | `oscillator()` in `synth.py` |
 | the version of Pyodide | `PYODIDE_URL` in `pyodideEngine.ts` |
 | the port of the server | `PORT` in `server.py` and `SERVER_URL` in `serverEngine.ts` |
 
 ## Limits
 
+- The instruments are made with formulas, not with recordings, so they are similar to the real ones but not the same.
 - The sound is made completely before it is played, so it is not real time.
 - The drums follow the BPM of the page. If the BPM is wrong, they are out of time with the melody.

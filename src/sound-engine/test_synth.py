@@ -6,7 +6,7 @@ TO ADD A TEST: write a function whose name starts with test_.
 import numpy as np
 import pytest
 
-from synth import SR, STYLES, frequency, note, render
+from synth import INSTRUMENTS, SR, STYLES, frequency, note, render
 
 # A very short piece, used by the tests below.
 MELODY = [{"start": 0, "duration": 0.5, "midi": 60}, {"start": 0.5, "duration": 0.5, "midi": 67}]
@@ -31,6 +31,17 @@ def test_pitch_and_no_clicks(wave):
     strongest = np.argmax(np.abs(np.fft.rfft(sound)))  # the strongest frequency, in Hz
     assert strongest == 440
     assert abs(sound[0]) < 0.01 and abs(sound[-1]) < 0.01  # starts and ends in silence
+
+
+@pytest.mark.parametrize("name", INSTRUMENTS)
+def test_instruments(name):
+    sound = note(69, 1, {"wave": name, "volume": 1, "attack": 0.01, "decay": 5, "octave": 0})
+    strongest = np.argmax(np.abs(np.fft.rfft(sound)))
+    assert abs(strongest - 440) <= 3  # vibrato moves the pitch a little
+    assert abs(sound[0]) < 0.01 and abs(sound[-1]) < 0.01
+
+    piece = render(MELODY, CHORDS, melody_instrument=name, chord_instrument=name)
+    assert not np.array_equal(piece, render(MELODY, CHORDS))  # it really changes the sound
 
 
 def test_same_input_gives_the_same_sound():

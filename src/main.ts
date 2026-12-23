@@ -288,6 +288,8 @@ function makeScore(chords: PlaybackChord[], g: Grid): Score {
     style: val("style"),
     beat: beatSeconds(g),
     drums: $<HTMLInputElement>("drums").checked,
+    melody_instrument: val("melody-instrument"),
+    chord_instrument: val("chord-instrument"),
   };
 }
 

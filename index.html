@@ -44,6 +44,27 @@
           <label>Style
             <select id="style"><option value="pop">Pop</option><option value="lofi">Lo-Fi</option><option value="chiptune">Chiptune</option></select>
           </label>
+          <!-- To add an instrument: add it to INSTRUMENTS in synth.py, then add an option to both lists. -->
+          <label>Melody instrument
+            <select id="melody-instrument">
+              <option value="style">From the style</option>
+              <option value="piano">Piano</option>
+              <option value="guitar">Guitar</option>
+              <option value="violin">Violin</option>
+              <option value="cello">Cello</option>
+              <option value="strings">String orchestra</option>
+            </select>
+          </label>
+          <label>Chord instrument
+            <select id="chord-instrument">
+              <option value="style">From the style</option>
+              <option value="piano">Piano</option>
+              <option value="guitar">Guitar</option>
+              <option value="violin">Violin</option>
+              <option value="cello">Cello</option>
+              <option value="strings">String orchestra</option>
+            </select>
+          </label>
           <!-- Where the sound is made. Both Python choices use the same src/sound-engine/synth.py. -->
           <label>Sound engine
             <select id="engine">
