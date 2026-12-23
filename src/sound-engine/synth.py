@@ -1,8 +1,6 @@
 """SOUND ENGINE: turns the notes of the melody and the chords into one sound.
 
-This file is shared. Both versions of the engine use it:
-- pyodide/  Python runs inside the browser
-- server/   Python runs on a computer, and the browser talks to it
+It runs inside the browser, with Pyodide. engine.ts loads this file and calls render().
 
 The steps, from top to bottom of this file:
   1. STYLES and INSTRUMENTS   the settings of every sound

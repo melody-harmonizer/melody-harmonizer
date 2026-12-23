@@ -4,32 +4,21 @@ It turns the melody and the chords into sound. It does not choose notes or chord
 
 ```
 src/sound-engine/
-  synth.py          makes the sound (shared by the two versions)
+  synth.py          makes the sound (Python)
+  engine.ts         loads Python in the page and calls synth.py
   test_synth.py     tests of synth.py
-  engine.ts         chooses one of the two versions
-  pyodide/          version 1: Python inside the browser
-    pyodideEngine.ts
-  server/           version 2: Python on a computer
-    server.py
-    serverEngine.ts
-    requirements.txt
 ```
 
 ## What happens when you press "Listen with chords"
 
 1. `main.ts` collects the notes, the chords, the tempo and the choices of the Sound panel.
-2. `engine.ts` sends them to the version chosen in the page.
+2. `engine.ts` sends them to Python.
 3. `render()` in `synth.py` makes the sound.
 4. `playback.ts` plays it. If Python is not available, it plays the simple sound instead.
 
-## The two versions
+## Python in the browser
 
-| | Pyodide | Python server |
-|---|---|---|
-| Python runs | inside the page | on your computer |
-| Notes are sent with | `py.globals` | a WebSocket |
-| Works on GitHub Pages | yes | only if the server runs on the same computer |
-| Weak point | the first time it downloads some MB | the server must be started |
+Python runs inside the page with Pyodide, so no server is needed and it works on GitHub Pages. The first time, the browser downloads some MB.
 
 ## What to change, and where
 
@@ -44,8 +33,7 @@ src/sound-engine/
 | where a mixer slider starts | `value` of the slider in `index.html` |
 | the reverb (size of the room, number of echoes) | `ROOM_SECONDS` and `ECHOES` in `synth.py` |
 | add a type of wave | `oscillator()` in `synth.py` |
-| the version of Pyodide | `PYODIDE_URL` in `pyodideEngine.ts` |
-| the port of the server | `PORT` in `server.py` and `SERVER_URL` in `serverEngine.ts` |
+| the version of Pyodide | `PYODIDE_URL` in `engine.ts` |
 
 ## Sound and playing mode
 
@@ -56,6 +44,8 @@ These are two separate choices:
 
 ## The mixer
 
+It is closed when the page opens: click "Mixer" in the Sound panel to show or hide it.
+
 `render()` makes four separate tracks, called channels: melody, chords, bass and drums. Every channel has a volume (0% = off, 100% = normal) and its own reverb. `mix()` multiplies each channel by its volume and sums them.
 
 Reverb is the echo of a room: `reverb()` adds many quiet copies of the sound, each one a little later. There is one room, and the reverb slider of a channel says how much of that channel is sent to it. Bass and drums start at 0%, so the low sounds and the rhythm stay clear.
@@ -64,7 +54,7 @@ If the sum is too loud, the whole piece is made quieter, so it is never distorte
 
 ## Limits
 
-- The mixer works with the two Python versions, not with the "Simple" sound.
+- The instruments, the playing modes and the mixer need Python. The simple sound does not use them.
 - The instruments are made with formulas, not with recordings, so they are similar to the real ones but not the same.
 - The sound is made completely before it is played, so it is not real time.
 - The drums follow the BPM of the page. If the BPM is wrong, they are out of time with the melody.

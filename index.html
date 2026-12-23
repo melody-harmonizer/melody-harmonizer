@@ -75,16 +75,11 @@
               <option value="arpeggio_up_down">Arpeggio up and down</option>
             </select>
           </label>
-          <!-- Where the sound is made. Both Python choices use the same src/sound-engine/synth.py. -->
-          <label>Sound engine
-            <select id="engine">
-              <option value="pyodide">Python in the browser (Pyodide)</option>
-              <option value="server">Python server (WebSocket)</option>
-              <option value="simple">Simple (no Python)</option>
-            </select>
-          </label>
         </div>
-        <h3>Mixer</h3>
+        <!-- <details> is closed when the page opens: a click on <summary> shows or hides the mixer.
+             TO START WITH THE MIXER OPEN: write <details open>. -->
+        <details class="mixer-box">
+          <summary>Mixer</summary>
         <!-- One channel for each part, like on a real mixer.
              Tall slider = volume: 0 = off, 100 = normal, 150 = louder. Small slider = reverb, the echo of a room.
              `value` is where a slider starts. The numbers go to mix() in synth.py. -->
@@ -114,6 +109,7 @@
             <input id="drums-reverb" type="range" min="0" max="100" value="0" aria-label="Drums reverb" /><output>0%</output>
           </div>
         </div>
+        </details>
         <p class="hint">Changes are heard the next time you press "Listen with chords".</p>
       </section>
 

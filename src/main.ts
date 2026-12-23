@@ -2,7 +2,7 @@ import { decodeToMono } from "./audio/decode";
 import { MicRecorder } from "./audio/recorder";
 import { startMetronome, type MetroHandle } from "./audio/metronome";
 import { transcribe } from "./audio/transcriber";
-import { ENGINE_SAMPLE_RATE, renderScore, type EngineName, type Score } from "./sound-engine/engine";
+import { ENGINE_SAMPLE_RATE, renderScore, type Score } from "./sound-engine/engine";
 import { playMelody, playSamples, stopMelody, type PlaybackChord } from "./audio/playback";
 import { DEFAULT_CLEANUP, cleanupMonophonic } from "./core/cleanup";
 import { PITCH_CLASS_NAMES, detectKey } from "./core/keyDetection";
@@ -306,17 +306,10 @@ playBtn.onclick = async () => {
   stopBtn.disabled = false;
   const g = grid();
   const chords = harmony.map((w, i) => ({ start: w.start, end: w.end, midis: chordMidi(w.choices[pick[i]]) }));
-  const engine = val("engine");
-
-  // "Simple": the browser plays the notes by itself, without Python.
-  if (engine === "simple") {
-    playMelody(melody, chords, g.offset, playbackEnded);
-    return;
-  }
 
   try {
     setStatus("Making the sound… (the first time Python has to load)");
-    const samples = await renderScore(engine as EngineName, makeScore(chords, g));
+    const samples = await renderScore(makeScore(chords, g));
     if (id !== playId) return;
     setStatus("Playing.");
     playSamples(samples, ENGINE_SAMPLE_RATE, () => {
@@ -324,7 +317,8 @@ playBtn.onclick = async () => {
       setStatus("Ready.");
     });
   } catch (err) {
-    // Python is not available: say why, and play the simple sound.
+    // Python is not available (for example, no internet): say why, and play the simple sound,
+    // made by the browser without Python.
     if (id !== playId) return;
     console.error(err);
     setStatus(`${err instanceof Error ? err.message : String(err)}. Playing the simple sound instead.`);
