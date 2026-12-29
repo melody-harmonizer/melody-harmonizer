@@ -30,12 +30,16 @@ const WEIGHTS: Record<"before" | "after", Partial<KeyDetectionOptions>> = {
     firstWeight: 0.8,
     durationWeight: 1.2,
     relativeMajorGuard: false,
+    triadByDuration: false,
+    triadWeight: 0.8,
   },
   after: {
     endingWeight: 1,
     firstWeight: 1,
     durationWeight: 0.6,
     relativeMajorGuard: true,
+    triadByDuration: true,
+    triadWeight: 0.5,
   },
 };
 

@@ -44,11 +44,11 @@
 <body>
 
 <h1>Key Detection Module Troubleshooting</h1>
-<div class="sub">GuitarSet solo benchmark · weight tuning + relative-major guard · clean (JAMS) vs transcribed notes · generated 2026-12-22</div>
+<div class="sub">GuitarSet solo benchmark · weight tuning + relative-major guard · clean (JAMS) vs transcribed notes · generated 2026-12-28</div>
 
 <div class="kpi">
-  <div><b>45.0%</b><span>full key on all 180 clean tracks (was 32.2%)</span></div>
-  <div><b>71.7%</b><span>collection top-1 (was 69.4%)</span></div>
+  <div><b>45.6%</b><span>full key on all 180 clean tracks (was 32.2%)</span></div>
+  <div><b>72.2%</b><span>collection top-1 (was 69.4%)</span></div>
   <div><b>12/24</b><span>full key on transcribed audio (was 9/24)</span></div>
   <div><b>180/180</b><span>full key on the synthetic seven-mode corpus</span></div>
 </div>
@@ -64,8 +64,15 @@ prediction away from the annotated key and, worse, overrode the collection fit.
 The tuning therefore flattened the cues and added one rule: <code>relativeMajorGuard</code>. Major and relative
 minor share the same seven notes, so a melody that opens on the relative major of its final note (<code>C … A</code>)
 is ambiguous; the start cue is dropped for that candidate and the ending decides. The tuning was validated on the
-full clean set and on a performer split (players 00–01 / 02–03 / 04–05): the gain held on every fold, so it is not
-an artefact of one group of recordings.
+full clean set and on a performer split (players 00–01 / 02–03 / 04–05).
+</p>
+<p>
+A second pass weighted the triad bonus by the share of the melody duration covered by the triad
+(<code>triadByDuration</code>, <code>triadWeight</code> 0.5): the triad is present in
+99.4% of the tracks, so the flat bonus barely discriminated between candidates,
+while the coverage share does. The alternative of scaling the start/end cues by note duration was measured across
+21 factor shapes and rejected: the best lowered full key on the clean set and on the transcribed subset. Near-ties
+are now exposed: candidates within <code>tieThreshold</code> of the winner are marked <code>tied</code>.
 </p>
 
 <table class="avoid">
@@ -77,19 +84,21 @@ an artefact of one group of recordings.
 <tr><td><code>firstWeight</code></td><td class="num">0.8</td><td class="num">1</td><td>the melody starts on the candidate tonic</td></tr>
 <tr><td><code>durationWeight</code></td><td class="num">1.2</td><td class="num">0.6</td><td>share of the duration carried by the candidate tonic</td></tr>
 <tr><td><code>relativeMajorGuard</code></td><td class="num">false</td><td class="num">true</td><td>ignore the start cue when the first note is the relative major of the last note</td></tr>
-<tr><td><code>triadWeight</code></td><td class="num">0.8</td><td class="num">0.8</td><td>the diatonic triad of the candidate tonic is present (unchanged)</td></tr>
+<tr><td><code>triadWeight</code></td><td class="num">0.8</td><td class="num">0.5</td><td>the diatonic triad of the candidate tonic is fully present</td></tr>
+<tr><td><code>triadByDuration</code></td><td class="num">false</td><td class="num">true</td><td>scale the triad bonus by the share of the duration covered by the triad</td></tr>
 <tr><td><code>collectionWeight</code></td><td class="num">3</td><td class="num">3</td><td>how much the collection fit counts (unchanged)</td></tr>
 <tr><td><code>collectionGate</code></td><td class="num">0.15</td><td class="num">0.15</td><td>how far a collection may trail the best one (unchanged)</td></tr>
 <tr><td><code>tonalBonus</code></td><td class="num">0.1</td><td class="num">0.1</td><td>tie-break in favour of ionian and aeolian (unchanged)</td></tr>
+<tr><td><code>tieThreshold</code></td><td class="num">—</td><td class="num">0.15</td><td>candidates within this score of the winner are marked tied</td></tr>
   </tbody>
 </table>
 
 <h2>2. Results</h2>
 <p>
 On the 180 clean GuitarSet tracks, full key goes from 32.2% to
-45.0% and the tonic from 40.0% to
-52.8%. Collection top-1 improves slightly (69.4% →
-71.7%); top-3 is marginally lower (82.2% →
+45.6% and the tonic from 40.0% to
+56.7%. Collection top-1 improves slightly (69.4% →
+72.2%); top-3 is marginally lower (82.2% →
 81.1%), which is the expected cost of a stricter ranking.
 </p>
 
@@ -106,16 +115,16 @@ On the 180 clean GuitarSet tracks, full key goes from 32.2% to
 <tr>
       <td>Clean (JAMS <code>note_midi</code>)</td>
       <td>62.5%</td>
-      <td>62.5%</td>
+      <td>66.7%</td>
       <td>87.5%</td>
       <td>79.2%</td>
       <td>37.5%</td>
-      <td>45.8%</td>
+      <td>50.0%</td>
     </tr>
 <tr>
       <td>Raw Basic Pitch (transcriber only)</td>
       <td>62.5%</td>
-      <td>62.5%</td>
+      <td>66.7%</td>
       <td>79.2%</td>
       <td>79.2%</td>
       <td>29.2%</td>
@@ -204,20 +213,20 @@ weights on cleaned notes.
 
 <h2>4. Why the full key is the hard part</h2>
 <p>
-Of the 99 misses on the clean set, the breakdown is:
+Of the 98 misses on the clean set, the breakdown is:
 </p>
 <table class="avoid">
   <thead><tr><th>Outcome</th><th class="num">Tracks</th><th class="num">Share</th></tr></thead>
   <tbody>
-<tr><td>full key correct (tonic + mode)</td><td class="num">81/180</td><td class="num">45.0%</td></tr>
-<tr><td>right collection, wrong tonic — modal rotation</td><td class="num">40/180</td><td class="num">22.2%</td></tr>
-<tr><td>right collection, wrong tonic — relative major/minor</td><td class="num">8/180</td><td class="num">4.4%</td></tr>
-<tr><td>right tonic, wrong collection</td><td class="num">14/180</td><td class="num">7.8%</td></tr>
-<tr><td>both wrong</td><td class="num">37/180</td><td class="num">20.6%</td></tr>
+<tr><td>full key correct (tonic + mode)</td><td class="num">82/180</td><td class="num">45.6%</td></tr>
+<tr><td>right collection, wrong tonic — modal rotation</td><td class="num">41/180</td><td class="num">22.8%</td></tr>
+<tr><td>right collection, wrong tonic — relative major/minor</td><td class="num">7/180</td><td class="num">3.9%</td></tr>
+<tr><td>right tonic, wrong collection</td><td class="num">20/180</td><td class="num">11.1%</td></tr>
+<tr><td>both wrong</td><td class="num">30/180</td><td class="num">16.7%</td></tr>
   </tbody>
 </table>
 <p>
-129/180 of the tracks have the right
+130/180 of the tracks have the right
 seven notes but the wrong home note: within one collection the seven rotations share the same pitch classes, so only
 emphasis can separate them. GuitarSet's <code>key_mode</code> labels the progression, not the improvised solo, so a
 solo that insists on E phrygian over a C major tune is scored as a miss even when the description of the solo is
@@ -236,13 +245,14 @@ How reliable each cue is on its own, measured against the annotation:
 <tr><td>the tonic is the most repeated note</td><td class="num">60/180</td><td class="num">33.3%</td></tr>
 <tr><td>the tonic owns the single longest note</td><td class="num">61/180</td><td class="num">33.9%</td></tr>
 <tr><td>the tonic triad is fully present</td><td class="num">179/180</td><td class="num">99.4%</td></tr>
-<tr><td>correct key somewhere in the top-3</td><td class="num">105/180</td><td class="num">58.3%</td></tr>
+<tr><td>correct key somewhere in the top-3</td><td class="num">106/180</td><td class="num">58.9%</td></tr>
   </tbody>
 </table>
 <div class="note">
-  The triad cue is effectively a constant: in 99.4% of the tracks the triad of the
-  annotated tonic is present, so it almost never discriminates between candidates. The tonic decision is carried by
-  three cues that are each right about a third of the time.
+  The triad cue is almost constant as a bare presence check: in 99.4% of the tracks
+  the triad of the annotated tonic is present, so it is weighted by its duration coverage instead. The tonic decision
+  is still carried by cues that are each right about a third of the time; the <code>tied</code> flag exposes the cases
+  where the top candidates are too close to call.
 </div>
 
 <h2>5. Coverage of the seven modes</h2>
@@ -267,7 +277,7 @@ there) is generated by <code>npm run dataset:modal</code> and scored by <code>np
 </table>
 <p>
 All seven modes are recognised when the tonic is emphasised. Removing the cadential tonic from the same melodies
-leaves the collection correct in every case but drops the full key to 33.3%:
+leaves the collection correct in every case but drops the full key to 46.7%:
 the note set identifies the scale, only the emphasis identifies the home note.
 </p>
 
@@ -278,6 +288,7 @@ the note set identifies the scale, only the emphasis identifies the home note.
   <li><b>Minor keys:</b> the detector works with major collections, so a minor key is compared against its relative major collection (tonic + 3 semitones).</li>
   <li><b>Clean notes:</b> every <code>note_midi</code> annotation (GuitarSet stores one per string) merged and sorted by onset; MIDI values are fractional and rounded to the nearest semitone.</li>
   <li><b>Metrics:</b> collection top-1 / top-3, full key (tonic + mode), tonic, mode. Full key is the strictest, collection top-3 the most forgiving.</li>
+  <li><b>Ties:</b> candidates within <code>tieThreshold</code> (0.15) of the winner are marked <code>tied</code>; the winner carries the same flag, so <code>candidates[0].tied</code> means the answer is ambiguous.</li>
   <li><b>Benchmarks are print-only:</b> they never fail the build and are not part of CI.</li>
   <li><b>Reproduce:</b> <code>npm run benchmark:final</code> (180 clean tracks), <code>npm run benchmark:audio</code> (transcribed notes, cached), <code>npm run benchmark:modal</code> (seven-mode corpus), <code>npm run benchmark:diff</code> (per-track before/after).</li>
 </ul>

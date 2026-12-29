@@ -43,6 +43,8 @@ interface Row {
   predicted: string;
   /** Score gap between the winner and the runner-up. */
   margin: number;
+  /** True when the winner is within tieThreshold of the runner-up. */
+  tied: boolean;
   /** How many shortlisted candidates share the correct collection. */
   sameCollection: number;
 }
@@ -71,6 +73,7 @@ function evaluate(melody: ManifestMelody, notes: MelodyNote[]): Row {
     coll3: candidates.slice(0, 3).some((c) => c.collectionRoot === expectedCollectionRoot),
     predicted: top?.label ?? "—",
     margin: candidates.length > 1 ? candidates[0].score - candidates[1].score : 0,
+    tied: top?.tied ?? false,
     sameCollection: candidates.filter((c) => c.collectionRoot === expectedCollectionRoot).length,
   };
 }
@@ -111,6 +114,8 @@ function printTable(rows: Row[], heading: string) {
       `${pad(pct(rows.filter((row) => row.coll3).length, total), 8)}`,
   );
   console.log(`average score margin to the runner-up: ${avgMargin.toFixed(3)}`);
+  const tied = rows.filter((row) => row.tied).length;
+  console.log(`winner marked tied within tieThreshold: ${tied}/${total} (${pct(tied, total)})`);
 }
 
 describe("modal key detection", () => {

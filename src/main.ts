@@ -178,11 +178,22 @@ function render() {
     }),
   );
 
-  const second = list[1];
-  const close = second && bestScore - second.score < 0.4;
+  const best = candidates[0];
+  const rivals = best?.tied ? candidates.filter((c) => c.tied && c !== best) : [];
+  let tieNote = "";
+  if (best && rivals.length > 0) {
+    const labels = [best.label, ...rivals.map((c) => c.label)];
+    const shown =
+      labels.length > 3
+        ? `${labels.slice(0, 3).join(", ")}…`
+        : labels.join(labels.length === 2 ? " and " : ", ");
+    const sameNotes = rivals.every((c) => c.collectionRoot === best.collectionRoot);
+    tieNote =
+      ` ${shown} are tied${sameNotes ? " (same seven notes)" : ""}: ` +
+      `pick the one where the melody feels at home.`;
+  }
   $("hint").textContent = candidates.length
-    ? `${melody.length} notes detected, ${harmony.length} windows.` +
-      (close ? ` ${list[0].label} and ${second.label} are very close: pick the one where the melody feels at home.` : "")
+    ? `${melody.length} notes detected, ${harmony.length} windows.${tieNote}`
     : "";
 }
 

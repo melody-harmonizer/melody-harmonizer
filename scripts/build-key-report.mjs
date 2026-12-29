@@ -30,11 +30,13 @@ const weightRows = [
   ["endingWeight", weights.before.endingWeight, weights.after.endingWeight, "the melody ends on the candidate tonic"],
   ["firstWeight", weights.before.firstWeight, weights.after.firstWeight, "the melody starts on the candidate tonic"],
   ["durationWeight", weights.before.durationWeight, weights.after.durationWeight, "share of the duration carried by the candidate tonic"],
-  ["relativeMajorGuard", false, true, "ignore the start cue when the first note is the relative major of the last note"],
-  ["triadWeight", 0.8, 0.8, "the diatonic triad of the candidate tonic is present (unchanged)"],
+  ["relativeMajorGuard", weights.before.relativeMajorGuard ?? false, weights.after.relativeMajorGuard ?? true, "ignore the start cue when the first note is the relative major of the last note"],
+  ["triadWeight", weights.before.triadWeight ?? 0.8, weights.after.triadWeight ?? 0.8, "the diatonic triad of the candidate tonic is fully present"],
+  ["triadByDuration", weights.before.triadByDuration ?? false, weights.after.triadByDuration ?? false, "scale the triad bonus by the share of the duration covered by the triad"],
   ["collectionWeight", 3, 3, "how much the collection fit counts (unchanged)"],
   ["collectionGate", 0.15, 0.15, "how far a collection may trail the best one (unchanged)"],
   ["tonalBonus", 0.1, 0.1, "tie-break in favour of ionian and aeolian (unchanged)"],
+  ["tieThreshold", "—", data.defaults?.tieThreshold ?? "—", "candidates within this score of the winner are marked tied"],
 ];
 
 const weightTable = weightRows
@@ -172,8 +174,15 @@ prediction away from the annotated key and, worse, overrode the collection fit.
 The tuning therefore flattened the cues and added one rule: <code>relativeMajorGuard</code>. Major and relative
 minor share the same seven notes, so a melody that opens on the relative major of its final note (<code>C … A</code>)
 is ambiguous; the start cue is dropped for that candidate and the ending decides. The tuning was validated on the
-full clean set and on a performer split (players 00–01 / 02–03 / 04–05): the gain held on every fold, so it is not
-an artefact of one group of recordings.
+full clean set and on a performer split (players 00–01 / 02–03 / 04–05).
+</p>
+<p>
+A second pass weighted the triad bonus by the share of the melody duration covered by the triad
+(<code>triadByDuration</code>, <code>triadWeight</code> 0.5): the triad is present in
+${pct(data.cues.triadPresent, fullTotal)} of the tracks, so the flat bonus barely discriminated between candidates,
+while the coverage share does. The alternative of scaling the start/end cues by note duration was measured across
+21 factor shapes and rejected: the best lowered full key on the clean set and on the transcribed subset. Near-ties
+are now exposed: candidates within <code>tieThreshold</code> of the winner are marked <code>tied</code>.
 </p>
 
 <table class="avoid">
@@ -261,9 +270,10 @@ ${cueRows}
   </tbody>
 </table>
 <div class="note">
-  The triad cue is effectively a constant: in ${pct(data.cues.triadPresent, fullTotal)} of the tracks the triad of the
-  annotated tonic is present, so it almost never discriminates between candidates. The tonic decision is carried by
-  three cues that are each right about a third of the time.
+  The triad cue is almost constant as a bare presence check: in ${pct(data.cues.triadPresent, fullTotal)} of the tracks
+  the triad of the annotated tonic is present, so it is weighted by its duration coverage instead. The tonic decision
+  is still carried by cues that are each right about a third of the time; the <code>tied</code> flag exposes the cases
+  where the top candidates are too close to call.
 </div>
 
 <h2>5. Coverage of the seven modes</h2>
@@ -293,6 +303,7 @@ the note set identifies the scale, only the emphasis identifies the home note.
   <li><b>Minor keys:</b> the detector works with major collections, so a minor key is compared against its relative major collection (tonic + 3 semitones).</li>
   <li><b>Clean notes:</b> every <code>note_midi</code> annotation (GuitarSet stores one per string) merged and sorted by onset; MIDI values are fractional and rounded to the nearest semitone.</li>
   <li><b>Metrics:</b> collection top-1 / top-3, full key (tonic + mode), tonic, mode. Full key is the strictest, collection top-3 the most forgiving.</li>
+  <li><b>Ties:</b> candidates within <code>tieThreshold</code> (0.15) of the winner are marked <code>tied</code>; the winner carries the same flag, so <code>candidates[0].tied</code> means the answer is ambiguous.</li>
   <li><b>Benchmarks are print-only:</b> they never fail the build and are not part of CI.</li>
   <li><b>Reproduce:</b> <code>npm run benchmark:final</code> (180 clean tracks), <code>npm run benchmark:audio</code> (transcribed notes, cached), <code>npm run benchmark:modal</code> (seven-mode corpus), <code>npm run benchmark:diff</code> (per-track before/after).</li>
 </ul>

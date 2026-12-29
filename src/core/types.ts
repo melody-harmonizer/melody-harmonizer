@@ -23,4 +23,6 @@ export interface KeyCandidate {
   score: number; // higher is better; only meaningful as a ranking
   label: string; // e.g. "D dorian"
   reasons: string[]; // why this tonic was proposed, for the interface
+  /** True when this candidate is within tieThreshold of the winner (winner included). */
+  tied: boolean;
 }

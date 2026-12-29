@@ -8,12 +8,16 @@ const CURRENT: Partial<KeyDetectionOptions> = {
   endingWeight: 1,
   firstWeight: 0.8,
   durationWeight: 1.2,
+  triadByDuration: false,
+  triadWeight: 0.8,
 };
 const TUNED: Partial<KeyDetectionOptions> = {
   endingWeight: 1,
   firstWeight: 1,
   durationWeight: 0.6,
   relativeMajorGuard: true,
+  triadByDuration: true,
+  triadWeight: 0.5,
 };
 
 interface Metrics {

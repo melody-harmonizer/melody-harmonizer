@@ -1,17 +1,21 @@
 {
-  "generatedAt": "2026-12-22T17:57:53.008Z",
+  "generatedAt": "2026-12-28T12:24:22.292Z",
   "weights": {
     "before": {
       "endingWeight": 2,
       "firstWeight": 0.8,
       "durationWeight": 1.2,
-      "relativeMajorGuard": false
+      "relativeMajorGuard": false,
+      "triadByDuration": false,
+      "triadWeight": 0.8
     },
     "after": {
       "endingWeight": 1,
       "firstWeight": 1,
       "durationWeight": 0.6,
-      "relativeMajorGuard": true
+      "relativeMajorGuard": true,
+      "triadByDuration": true,
+      "triadWeight": 0.5
     }
   },
   "defaults": {
@@ -19,11 +23,14 @@
     "firstWeight": 1,
     "relativeMajorGuard": true,
     "durationWeight": 0.6,
-    "triadWeight": 0.8,
+    "triadWeight": 0.5,
+    "triadByDuration": true,
+    "durationScaledCues": false,
     "collectionWeight": 3,
     "collectionGate": 0.15,
     "tonalBonus": 0.1,
-    "maxCandidates": 6
+    "maxCandidates": 6,
+    "tieThreshold": 0.15
   },
   "sets": {
     "full": {
@@ -285,10 +292,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "E♭ minor",
-                "collectionRoot": 6,
-                "tonic": 3,
-                "mode": "aeolian",
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
                 "collectionTop3": false
               }
             },
@@ -675,10 +682,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "F dorian",
+                "label": "D locrian",
                 "collectionRoot": 3,
-                "tonic": 5,
-                "mode": "dorian",
+                "tonic": 2,
+                "mode": "locrian",
                 "collectionTop3": true
               }
             },
@@ -1767,10 +1774,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "C♯ major",
+                "label": "B♭ minor",
                 "collectionRoot": 1,
-                "tonic": 1,
-                "mode": "ionian",
+                "tonic": 10,
+                "mode": "aeolian",
                 "collectionTop3": true
               }
             },
@@ -1806,9 +1813,9 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "B minor",
-                "collectionRoot": 2,
-                "tonic": 11,
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
                 "mode": "aeolian",
                 "collectionTop3": true
               }
@@ -2196,10 +2203,10 @@
                 "collectionTop3": false
               },
               "after": {
-                "label": "B minor",
-                "collectionRoot": 2,
-                "tonic": 11,
-                "mode": "aeolian",
+                "label": "G major",
+                "collectionRoot": 7,
+                "tonic": 7,
+                "mode": "ionian",
                 "collectionTop3": false
               }
             },
@@ -2274,10 +2281,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "E♭ mixolydian",
+                "label": "B♭ dorian",
                 "collectionRoot": 8,
-                "tonic": 3,
-                "mode": "mixolydian",
+                "tonic": 10,
+                "mode": "dorian",
                 "collectionTop3": true
               }
             },
@@ -2469,10 +2476,10 @@
                 "collectionTop3": false
               },
               "after": {
-                "label": "F♯ minor",
+                "label": "B dorian",
                 "collectionRoot": 9,
-                "tonic": 6,
-                "mode": "aeolian",
+                "tonic": 11,
+                "mode": "dorian",
                 "collectionTop3": false
               }
             },
@@ -3834,10 +3841,10 @@
                 "collectionTop3": false
               },
               "after": {
-                "label": "G minor",
+                "label": "C dorian",
                 "collectionRoot": 10,
-                "tonic": 7,
-                "mode": "aeolian",
+                "tonic": 0,
+                "mode": "dorian",
                 "collectionTop3": false
               }
             },
@@ -4068,10 +4075,10 @@
                 "collectionTop3": false
               },
               "after": {
-                "label": "A major",
+                "label": "B dorian",
                 "collectionRoot": 9,
-                "tonic": 9,
-                "mode": "ionian",
+                "tonic": 11,
+                "mode": "dorian",
                 "collectionTop3": false
               }
             },
@@ -4263,10 +4270,10 @@
                 "collectionTop3": false
               },
               "after": {
-                "label": "E minor",
+                "label": "A dorian",
                 "collectionRoot": 7,
-                "tonic": 4,
-                "mode": "aeolian",
+                "tonic": 9,
+                "mode": "dorian",
                 "collectionTop3": false
               }
             },
@@ -4458,10 +4465,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "G mixolydian",
+                "label": "E phrygian",
                 "collectionRoot": 0,
-                "tonic": 7,
-                "mode": "mixolydian",
+                "tonic": 4,
+                "mode": "phrygian",
                 "collectionTop3": true
               }
             },
@@ -4965,10 +4972,10 @@
                 "collectionTop3": false
               },
               "after": {
-                "label": "E♭ minor",
+                "label": "A♭ dorian",
                 "collectionRoot": 6,
-                "tonic": 3,
-                "mode": "aeolian",
+                "tonic": 8,
+                "mode": "dorian",
                 "collectionTop3": false
               }
             },
@@ -5082,10 +5089,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "D phrygian",
+                "label": "C dorian",
                 "collectionRoot": 10,
-                "tonic": 2,
-                "mode": "phrygian",
+                "tonic": 0,
+                "mode": "dorian",
                 "collectionTop3": true
               }
             },
@@ -5199,10 +5206,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "A minor",
+                "label": "D dorian",
                 "collectionRoot": 0,
-                "tonic": 9,
-                "mode": "aeolian",
+                "tonic": 2,
+                "mode": "dorian",
                 "collectionTop3": false
               }
             },
@@ -5901,10 +5908,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "E♭ major",
+                "label": "D locrian",
                 "collectionRoot": 3,
-                "tonic": 3,
-                "mode": "ionian",
+                "tonic": 2,
+                "mode": "locrian",
                 "collectionTop3": true
               }
             },
@@ -7060,10 +7067,10 @@
             "mode": 69
           },
           "after": {
-            "collectionTop1": 129,
+            "collectionTop1": 130,
             "collectionTop3": 146,
-            "fullKey": 81,
-            "tonic": 95,
+            "fullKey": 82,
+            "tonic": 102,
             "mode": 93
           }
         }
@@ -7182,9 +7189,9 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "B minor",
-                "collectionRoot": 2,
-                "tonic": 11,
+                "label": "F♯ minor",
+                "collectionRoot": 9,
+                "tonic": 6,
                 "mode": "aeolian",
                 "collectionTop3": true
               }
@@ -7875,10 +7882,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "E♭ minor",
-                "collectionRoot": 6,
-                "tonic": 3,
-                "mode": "aeolian",
+                "label": "C♯ major",
+                "collectionRoot": 1,
+                "tonic": 1,
+                "mode": "ionian",
                 "collectionTop3": false
               }
             },
@@ -8458,10 +8465,10 @@
                 "collectionTop3": true
               },
               "after": {
-                "label": "C♯ major",
-                "collectionRoot": 1,
-                "tonic": 1,
-                "mode": "ionian",
+                "label": "B lydian",
+                "collectionRoot": 6,
+                "tonic": 11,
+                "mode": "lydian",
                 "collectionTop3": true
               }
             },
@@ -8620,11 +8627,11 @@
             "mode": 11
           },
           "after": {
-            "collectionTop1": 15,
+            "collectionTop1": 16,
             "collectionTop3": 19,
-            "fullKey": 11,
-            "tonic": 14,
-            "mode": 12
+            "fullKey": 12,
+            "tonic": 15,
+            "mode": 13
           }
         },
         "raw": {
@@ -8636,11 +8643,11 @@
             "mode": 8
           },
           "after": {
-            "collectionTop1": 15,
+            "collectionTop1": 16,
             "collectionTop3": 19,
             "fullKey": 9,
             "tonic": 12,
-            "mode": 11
+            "mode": 10
           }
         },
         "cleaned": {
@@ -8988,15 +8995,15 @@
     "mostNotes": 60,
     "longestNote": 61,
     "triadPresent": 179,
-    "top3HasKey": 105
+    "top3HasKey": 106
   },
   "anatomy": {
-    "fullKey": 81,
+    "fullKey": 82,
     "rightCollectionWrongTonic": 48,
-    "modalRotation": 40,
-    "relativeMajorMinor": 8,
-    "rightTonicWrongCollection": 14,
-    "bothWrong": 37
+    "modalRotation": 41,
+    "relativeMajorMinor": 7,
+    "rightTonicWrongCollection": 20,
+    "bothWrong": 30
   },
   "modal": {
     "melodies": 180,
@@ -9030,7 +9037,7 @@
         "full": 24
       }
     },
-    "stressFull": 60
+    "stressFull": 84
   },
   "collectionLabels": {
     "0": "C major collection",

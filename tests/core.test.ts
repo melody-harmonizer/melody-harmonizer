@@ -75,6 +75,47 @@ describe("detectKey", () => {
     const scores = detectKey(seq([...FRA_MARTINO, 60])).map((c) => c.score);
     expect([...scores].sort((a, b) => b - a)).toEqual(scores);
   });
+
+  it("scales the triad bonus with the duration share of the triad", () => {
+    const arpeggio = detectKey(seq([60, 64, 67, 72, 67, 64, 60]))[0];
+    expect(arpeggio.reasons).toContain("C triad 100%");
+    const flat = detectKey(seq([60, 64, 67, 72, 67, 64, 60]), {
+      triadByDuration: false,
+      triadWeight: 0.8,
+    })[0];
+    expect(flat.reasons).toContain("C triad present");
+  });
+
+  it("marks candidates within the tie threshold as tied", () => {
+    // C major scale ending on F, held a little longer than the other notes:
+    // C major and F lydian (same seven notes) end up 0.119 apart.
+    const notes = seq([60, 62, 64, 67, 69, 71, 72, 65]).map((n, i, all) =>
+      i === all.length - 1 ? { ...n, duration: 0.7 } : n,
+    );
+    const candidates = detectKey(notes);
+    expect(candidates[0].label).toBe("C major");
+    expect(candidates[0].tied).toBe(true);
+    expect(candidates[1].label).toBe("F lydian");
+    expect(candidates[1].tied).toBe(true);
+    expect(candidates[2].tied).toBe(false);
+
+    const decisive = detectKey(notes, { tieThreshold: 0.05 });
+    expect(decisive[0].tied).toBe(false);
+  });
+
+  it("durationScaledCues discounts a short ending note (off by default)", () => {
+    const notes = seq([60, 62, 64, 65, 67, 69, 71, 72]).map((n, i, all) =>
+      i === all.length - 1 ? { ...n, duration: 0.1 } : n,
+    );
+    const plain = detectKey(notes)[0];
+    expect(plain.label).toBe("C major");
+    expect(plain.tied).toBe(false);
+
+    const scaled = detectKey(notes, { durationScaledCues: true });
+    const cMajor = scaled.find((c) => c.label === "C major")!;
+    const meanDuration = (7 * 0.5 + 0.1) / 8;
+    expect(plain.score - cMajor.score).toBeCloseTo(1 - 0.1 / meanDuration, 5);
+  });
 });
 
 describe("cleanupMonophonic", () => {
