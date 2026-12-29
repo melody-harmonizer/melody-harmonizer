@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { cleanupMonophonic } from "../src/core/cleanup";
-import { detectKey } from "../src/core/keyDetection";
+import {
+  collectionLabel,
+  collectionRootOf,
+  detectKey,
+} from "../src/core/keyDetection";
 import { MODE_INTERVALS, MODE_ORDER } from "../src/core/modes";
 import type { MelodyNote, RawNote } from "../src/core/types";
 
@@ -68,7 +72,29 @@ describe("detectKey", () => {
       expect(c.label).toBe(
         `${["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"][c.tonic]} ${c.mode === "ionian" ? "major" : c.mode === "aeolian" ? "minor" : c.mode}`,
       );
+      expect(c.collectionLabel).toBe(collectionLabel(c.collectionRoot));
+      expect(c.collectionNotes).toHaveLength(7);
     }
+  });
+
+  it("always exposes the collection label and its seven notes", () => {
+    const dorian = detectKey(
+      seq([62, 64, 65, 67, 69, 71, 72, 74, 72, 71, 69, 67, 65, 64, 62]),
+    )[0];
+    expect(dorian.label).toBe("D dorian");
+    expect(dorian.collectionLabel).toBe("C major collection");
+    expect(dorian.collectionNotes).toEqual(["C", "D", "E", "F", "G", "A", "B"]);
+
+    const minor = detectKey(
+      seq([62, 64, 65, 67, 69, 70, 72, 74, 72, 70, 69, 67, 65, 64, 62]),
+    )[0];
+    expect(minor.label).toBe("D minor");
+    expect(minor.collectionLabel).toBe("F major collection");
+    expect(minor.collectionNotes).toEqual(["F", "G", "A", "B♭", "C", "D", "E"]);
+
+    expect(collectionRootOf(2, "dorian")).toBe(0);
+    expect(collectionRootOf(2, "aeolian")).toBe(5);
+    expect(collectionRootOf(0, "lydian")).toBe(7);
   });
 
   it("scores are sorted from best to worst", () => {

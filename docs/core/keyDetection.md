@@ -21,6 +21,7 @@ The previous implementation used one Pearson correlation against the Temperley/K
   4. Candidates within `tieThreshold` (0.15) of the winner are marked `tied`; the winner is marked too, so `candidates[0].tied` is the ambiguity flag and the other `tied` entries are its near-ties.
 - **`CHARACTERISTIC_DEGREE`** — the note that tells a mode apart from its closest tonal reading: major 6th for dorian, flat 2nd for phrygian, augmented 4th for lydian, flat 7th for mixolydian, flat 5th for locrian. **If the melody never plays it, the mode is not returned at all.** Without this filter a melody that simply avoids its 7th degree would be "compatible" with ionian, mixolydian and dorian at once.
 - **`PITCH_CLASS_NAMES`** — the note names used both in key labels and in chord names.
+- **`collectionLabel(root)`**, **`collectionNotes(root)`**, **`collectionRootOf(tonic, mode)`** — the explicit collection of a key: `"C major collection"`, its seven notes in scale order (`["C", "D", "E", "F", "G", "A", "B"]`, with proper sharp/flat spelling), and the inverse mapping from a key to its collection root. Every `KeyCandidate` carries `collectionLabel` and `collectionNotes`, so the collection is always explicit alongside the key label in the interface (candidate list, Key select and hint).
 - **`DEFAULT_KEY_OPTIONS`** — the weights above, with `relativeMajorGuard` on and `triadByDuration` on by default; the settings panel was removed, so they are not exposed in the interface. `durationScaledCues` (off by default) scales the start/end cues by the note's duration relative to the average note; it is kept for experiments and measured worse (see Tuning).
 
 ## The relative major guard
@@ -47,7 +48,7 @@ Only the start cue is removed. Duration, triad and collection fit still count, s
 
 ## Ties and the `tied` flag
 
-The score is a sum of continuous cues, so the runner-up is often a few hundredths behind. `detectKey` does not hide that: after sorting, every candidate whose score is at most `tieThreshold` (default 0.15) below the winner gets `tied: true`, and the winner gets it as well when it has at least one such rival. `candidates[0].tied` is therefore the "ambiguous" flag, and `candidates.filter(c => c.tied)` is the tied group (2–4 candidates on GuitarSet; the runner-up shares the winner's collection in 66 of the 108 tied tracks). The interface uses it in the hint: instead of a generic "very close" message, it names the tied keys and says when they share the same seven notes.
+The score is a sum of continuous cues, so the runner-up is often a few hundredths behind. `detectKey` does not hide that: after sorting, every candidate whose score is at most `tieThreshold` (default 0.15) below the winner gets `tied: true`, and the winner gets it as well when it has at least one such rival. `candidates[0].tied` is therefore the "ambiguous" flag, and `candidates.filter(c => c.tied)` is the tied group (2–4 candidates on GuitarSet; the runner-up shares the winner's collection in 66 of the 108 tied tracks). The interface uses it in the hint: instead of a generic "very close" message, it names the tied keys and says when they share the same seven notes. Every candidate, the Key select and the hint always show the collection label and its seven notes, whether or not there is a tie; tied keys from different collections show their collection next to each key.
 
 On the 180 GuitarSet clean tracks, 108/180 (60.0%) winners are marked tied; the top key is right in 33.3% of those versus 63.9% of the 72 decisive ones (`tied: false`). On the modal stress corpus, 120/180 winners are tied, while the normal modal corpus has no tied winners.
 
@@ -74,7 +75,7 @@ Measured against the annotation, each cue on its own is right about a third of t
 ## How it talks to the other files
 
 - **Imports** `MelodyNote`, `KeyCandidate` from `core/types.ts`, and the mode vocabulary from `core/modes.ts`.
-- **Called by** `src/main.ts` in `analyze()`. The winner sets the default key; the shortlist fills the "Key" select and the "Most likely keys" list, and `tied` drives the tie hint.
+- **Called by** `src/main.ts` in `analyze()`. The winner sets the default key; the shortlist fills the "Key" select and the "Most likely keys" list, and candidate `collectionLabel` / `collectionNotes` / `tied` drive the always-visible collection and the tie hint.
 - **Imported by** `core/harmony.ts`, which uses `PITCH_CLASS_NAMES` to name chords ("C", "Dm", "G7").
 - It does **not** import any other core module.
 
@@ -89,7 +90,7 @@ Measured against the annotation, each cue on its own is right about a third of t
 
 ## Tests
 
-`tests/core.test.ts` — C major, the same notes ending on A (→ A minor, the relative-major guard case), D dorian, D aeolian, G mixolydian, C lydian, an arpeggio of the tonic triad, the empty list, the invariant that every candidate's mode is the rotation of its tonic inside its collection, the triad duration-scaled reason, the `tied` flags on a near-tie melody (`C major` / `F lydian` 0.119 apart), and the `durationScaledCues` discount. `tests/harmony.test.ts` has the end-to-end case: a D minor melody is detected as D minor and harmonised `Dm Gm C Dm`, not in the relative major.
+`tests/core.test.ts` — C major, the same notes ending on A (→ A minor, the relative-major guard case), D dorian, D aeolian, G mixolydian, C lydian, an arpeggio of the tonic triad, the empty list, the invariant that every candidate's mode is the rotation of its tonic inside its collection, the explicit collection label/notes and `collectionRootOf` mapping, the triad duration-scaled reason, the `tied` flags on a near-tie melody (`C major` / `F lydian` 0.119 apart), and the `durationScaledCues` discount. `tests/harmony.test.ts` has the end-to-end case: a D minor melody is detected as D minor and harmonised `Dm Gm C Dm`, not in the relative major.
 
 The GuitarSet benchmarks live in `benchmarks/` and are not part of `npm test`: they print their results and never fail the build.
 

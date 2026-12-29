@@ -8,6 +8,39 @@ export const PITCH_CLASS_NAMES = [
 
 const MAJOR = MODE_INTERVALS.ionian;
 
+/** Properly spelled notes of each major collection, indexed by root pitch class. */
+const COLLECTION_NOTES: readonly (readonly string[])[] = [
+  ["C", "D", "E", "F", "G", "A", "B"],
+  ["C♯", "D♯", "E♯", "F♯", "G♯", "A♯", "B♯"],
+  ["D", "E", "F♯", "G", "A", "B", "C♯"],
+  ["E♭", "F", "G", "A♭", "B♭", "C", "D"],
+  ["E", "F♯", "G♯", "A", "B", "C♯", "D♯"],
+  ["F", "G", "A", "B♭", "C", "D", "E"],
+  ["F♯", "G♯", "A♯", "B", "C♯", "D♯", "E♯"],
+  ["G", "A", "B", "C", "D", "E", "F♯"],
+  ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"],
+  ["A", "B", "C♯", "D", "E", "F♯", "G♯"],
+  ["B♭", "C", "D", "E♭", "F", "G", "A"],
+  ["B", "C♯", "D♯", "E", "F♯", "G♯", "A♯"],
+];
+
+const wrapPc = (pc: number) => ((pc % 12) + 12) % 12;
+
+/** Human-readable name of the major collection with the given root, e.g. "C major collection". */
+export const collectionLabel = (root: number): string =>
+  `${PITCH_CLASS_NAMES[wrapPc(root)]} major collection`;
+
+/** The seven notes of the major collection with the given root, in scale order. */
+export const collectionNotes = (root: number): string[] => [
+  ...COLLECTION_NOTES[wrapPc(root)],
+];
+
+/** Root of the major collection that contains `tonic` as a degree of `mode`. */
+export function collectionRootOf(tonic: number, mode: ModeName): number {
+  const degree = MODE_ORDER.indexOf(mode);
+  return wrapPc(wrapPc(tonic) - MAJOR[degree]);
+}
+
 /**
  * The note (in semitones above the tonic) that tells a mode apart from its
  * closest tonal reading: the major 6th for dorian, the flat 2nd for phrygian,
@@ -86,7 +119,7 @@ export const DEFAULT_KEY_OPTIONS: KeyDetectionOptions = {
   tieThreshold: 0.15,
 };
 
-const pcOf = (midi: number) => ((midi % 12) + 12) % 12;
+const pcOf = (midi: number) => wrapPc(midi);
 
 /** One of the 12 major scales, as 7 pitch classes in scale-degree order. */
 function majorScale(root: number): number[] {
@@ -203,7 +236,7 @@ export function detectKey(
   const o = { ...DEFAULT_KEY_OPTIONS, ...options };
   const p = profileOf(notes);
 
-  const scored: Omit<KeyCandidate, "label" | "tied">[] = [];
+  const scored: Omit<KeyCandidate, "label" | "tied" | "collectionLabel" | "collectionNotes">[] = [];
   const scales = Array.from({ length: 12 }, (_, root) => majorScale(root));
   const fits = scales.map((scale) => collectionFit(p, scale));
   const bestFit = Math.max(...fits);
@@ -243,6 +276,8 @@ export function detectKey(
     .map((c) => ({
       ...c,
       label: `${PITCH_CLASS_NAMES[c.tonic]} ${MODE_SHORT[c.mode]}`,
+      collectionLabel: collectionLabel(c.collectionRoot),
+      collectionNotes: collectionNotes(c.collectionRoot),
       tied: hasTie && best - c.score <= o.tieThreshold,
     }));
 }

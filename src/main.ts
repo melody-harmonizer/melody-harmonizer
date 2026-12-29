@@ -4,7 +4,12 @@ import { startMetronome, type MetroHandle } from "./audio/metronome";
 import { transcribe } from "./audio/transcriber";
 import { playMelody, stopMelody } from "./audio/playback";
 import { DEFAULT_CLEANUP, cleanupMonophonic } from "./core/cleanup";
-import { PITCH_CLASS_NAMES, detectKey } from "./core/keyDetection";
+import {
+  PITCH_CLASS_NAMES,
+  collectionLabel,
+  collectionRootOf,
+  detectKey,
+} from "./core/keyDetection";
 import { BEATS_PER_BAR, segment, type Grid, type TimeSig } from "./core/grid";
 import { MODE_SHORT, type ModeName } from "./core/modes";
 import {
@@ -41,6 +46,9 @@ const tonic = () => key.tonic;
 const mode = () => key.mode;
 const keyValue = (t: number, m: ModeName) => `${t}:${m}`;
 const keyLabel = (t: number, m: ModeName) => `${PITCH_CLASS_NAMES[t]} ${MODE_SHORT[m]}`;
+const optionLabel = (label: string, collection: string) => `${label} — ${collection}`;
+const keyWithCollection = (t: number, m: ModeName) =>
+  optionLabel(keyLabel(t, m), collectionLabel(collectionRootOf(t, m)));
 
 function parseKey(value: string): { tonic: number; mode: ModeName } {
   const [t, m] = value.split(":");
@@ -75,7 +83,9 @@ function buildKeySelect() {
   if (list.length > 0) {
     const g = document.createElement("optgroup");
     g.label = "Suggested";
-    g.append(...list.map((c) => new Option(c.label, keyValue(c.tonic, c.mode))));
+    g.append(
+      ...list.map((c) => new Option(optionLabel(c.label, c.collectionLabel), keyValue(c.tonic, c.mode))),
+    );
     groups.push(g);
   }
 
@@ -83,7 +93,7 @@ function buildKeySelect() {
   if (!groups.some((g) => [...g.children].some((o) => (o as HTMLOptionElement).value === current))) {
     const g = document.createElement("optgroup");
     g.label = list.length > 0 ? "Selected" : "Key";
-    g.append(new Option(keyLabel(key.tonic, key.mode), current));
+    g.append(new Option(keyWithCollection(key.tonic, key.mode), current));
     groups.unshift(g);
   }
 
@@ -155,7 +165,9 @@ function render() {
       b.type = "button";
       b.setAttribute("aria-pressed", String(active));
       b.innerHTML =
-        `<span class="keyname"><b>${c.label}</b><small>${c.reasons.join(" · ")}</small></span>` +
+        `<span class="keyname"><b>${c.label}</b>` +
+        `<span class="collection">${c.collectionLabel}: ${c.collectionNotes.join(" ")}</span>` +
+        `<small>${c.reasons.join(" · ")}</small></span>` +
         `<span class="bar"><i style="width:${Math.max(4, (c.score / bestScore) * 100)}%"></i></span>` +
         `<span class="score">${c.score.toFixed(1)}</span>`;
       b.onclick = () => selectKey(c);
@@ -182,18 +194,22 @@ function render() {
   const rivals = best?.tied ? candidates.filter((c) => c.tied && c !== best) : [];
   let tieNote = "";
   if (best && rivals.length > 0) {
-    const labels = [best.label, ...rivals.map((c) => c.label)];
+    const tied = [best, ...rivals];
+    const sameNotes = rivals.every((c) => c.collectionRoot === best.collectionRoot);
+    const labels = tied.map((c) =>
+      sameNotes ? c.label : `${c.label} (${c.collectionLabel})`,
+    );
     const shown =
       labels.length > 3
         ? `${labels.slice(0, 3).join(", ")}…`
         : labels.join(labels.length === 2 ? " and " : ", ");
-    const sameNotes = rivals.every((c) => c.collectionRoot === best.collectionRoot);
-    tieNote =
-      ` ${shown} are tied${sameNotes ? " (same seven notes)" : ""}: ` +
-      `pick the one where the melody feels at home.`;
+    tieNote = sameNotes
+      ? ` ${shown} are tied on the same seven notes: pick the one where the melody feels at home.`
+      : ` ${shown} are tied: pick the one where the melody feels at home.`;
   }
-  $("hint").textContent = candidates.length
-    ? `${melody.length} notes detected, ${harmony.length} windows.${tieNote}`
+  $("hint").textContent = best
+    ? `${melody.length} notes detected, ${harmony.length} windows. ` +
+      `Collection: ${best.collectionLabel} (${best.collectionNotes.join(" ")}).${tieNote}`
     : "";
 }
 
