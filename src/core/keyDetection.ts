@@ -281,3 +281,20 @@ export function detectKey(
       tied: hasTie && best - c.score <= o.tieThreshold,
     }));
 }
+
+/**
+ * The readings shown first in the interface: the highest-ranked candidate and,
+ * when its mode is not Ionian, the Ionian reading of the same collection (same
+ * seven notes, tonic moved to the collection root). The candidate pool must
+ * include the collection's Ionian reading; pass a high `maxCandidates` when
+ * calling `detectKey` for this purpose.
+ */
+export function primaryReadings(candidates: KeyCandidate[]): KeyCandidate[] {
+  const best = candidates[0];
+  if (!best) return [];
+  if (best.mode === "ionian") return [best];
+  const ionian = candidates.find(
+    (c) => c.collectionRoot === best.collectionRoot && c.mode === "ionian",
+  );
+  return ionian ? [best, ionian] : [best];
+}

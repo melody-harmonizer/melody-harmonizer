@@ -7,7 +7,7 @@ TypeScript + Vite + Basic Pitch. No backend.
 ## Run it
 npm install        # postinstall copies the Basic Pitch model into public/model
 npm run dev        # http://localhost:5173
-npm test           # 28 unit tests
+npm test           # 30 unit tests
 npm run build
 
 ## Benchmarks
@@ -58,4 +58,5 @@ Each file in `src/core/` has a short guide in `docs/core/`:
 - metronome clicks picked up by the microphone may skew the key detection
 - key detection is a ranking: within one collection the seven modes share the same notes, so only emphasis (first note, last note, duration) can tell them apart
 - a modal reading is offered only if the melody plays the note that characterises it (B natural for D dorian, F natural for G mixolydian, …)
+- when a modal key wins, the interface also offers the Ionian reading of the same collection (e.g. D dorian → C major), so the user can choose between modal and major harmonisation
 - rules for harmonization have to be reviewed 

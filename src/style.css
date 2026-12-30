@@ -43,6 +43,11 @@ canvas#roll { width: 100%; height: 260px; background: var(--panel); border: 1px 
 }
 .keys button[aria-pressed="true"] { border-color: var(--accent); }
 .keyname b { font-weight: 600; }
+.keyname .tag {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border: 1px solid var(--line);
+  border-radius: 999px; color: var(--muted); font-size: 10.5px; line-height: 1.4; vertical-align: 1px;
+  white-space: nowrap;
+}
 .keyname .collection { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
 .keyname small { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; }
 .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -50,6 +55,9 @@ canvas#roll { width: 100%; height: 260px; background: var(--panel); border: 1px 
 .score { color: var(--muted); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
 .hint { margin-top: 12px; font-size: 14px; }
 summary { cursor: pointer; }
+.more-keys { margin-top: 8px; }
+.more-keys summary { color: var(--muted); font-size: 13px; padding: 4px 0; }
+.more-keys ol { margin-top: 4px; }
 .fields { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
 .fields label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
 .fields label.check { display: flex; gap: 8px; align-items: center; }

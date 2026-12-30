@@ -4,6 +4,7 @@ import {
   collectionLabel,
   collectionRootOf,
   detectKey,
+  primaryReadings,
 } from "../src/core/keyDetection";
 import { MODE_INTERVALS, MODE_ORDER } from "../src/core/modes";
 import type { MelodyNote, RawNote } from "../src/core/types";
@@ -127,6 +128,20 @@ describe("detectKey", () => {
 
     const decisive = detectKey(notes, { tieThreshold: 0.05 });
     expect(decisive[0].tied).toBe(false);
+  });
+
+  it("offers the Ionian reading of the modal winner's collection first", () => {
+    const dorianNotes = seq([62, 64, 65, 67, 69, 71, 72, 74, 72, 71, 69, 67, 65, 64, 62]);
+    const all = detectKey(dorianNotes, { maxCandidates: 84 });
+    expect(all[0].label).toBe("D dorian");
+
+    const primary = primaryReadings(all);
+    expect(primary.map((c) => c.label)).toEqual(["D dorian", "C major"]);
+    expect(primary[1].collectionRoot).toBe(primary[0].collectionRoot);
+    expect(primary[1].mode).toBe("ionian");
+
+    const cMajor = detectKey(seq([...FRA_MARTINO, 60]));
+    expect(primaryReadings(cMajor).map((c) => c.label)).toEqual(["C major"]);
   });
 
   it("durationScaledCues discounts a short ending note (off by default)", () => {

@@ -69,6 +69,15 @@ describe("harmonize", () => {
     expect(buildChords(0, "ionian", "triad").map((c) => c.name)).toEqual(["C", "Dm", "Em", "F", "G", "Am", "B°"]);
     expect(buildChords(0, "ionian", "seventh").map((c) => c.name)).toEqual(["Cmaj7", "Dm7", "Em7", "Fmaj7", "G7", "Am7", "Bm7♭5"]);
   });
+  it("reads the same collection with degrees relative to the chosen mode", () => {
+    const label = (c: { name: string; numeral: string }) => `${c.name}:${c.numeral}`;
+    expect(buildChords(2, "dorian", "triad").map(label)).toEqual([
+      "Dm:i", "Em:ii", "F:III", "G:IV", "Am:v", "B°:vi°", "C:VII",
+    ]);
+    expect(buildChords(0, "ionian", "triad").map(label)).toEqual([
+      "C:I", "Dm:ii", "Em:iii", "F:IV", "G:V", "Am:vi", "B°:vii°",
+    ]);
+  });
 });
 
 describe("detectKey → harmonize", () => {

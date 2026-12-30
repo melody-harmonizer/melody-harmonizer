@@ -9,6 +9,7 @@ import {
   collectionLabel,
   collectionRootOf,
   detectKey,
+  primaryReadings,
 } from "./core/keyDetection";
 import { BEATS_PER_BAR, segment, type Grid, type TimeSig } from "./core/grid";
 import { MODE_SHORT, type ModeName } from "./core/modes";
@@ -56,12 +57,21 @@ function parseKey(value: string): { tonic: number; mode: ModeName } {
 }
 
 /**
- * The keys worth offering: the candidates within reach of the best one, plus
- * the relative key when the winner is a tonal reading (C major also offers
- * A minor and vice versa). Modal readings are already filtered inside
- * `detectKey`, which drops the ones whose characteristic note never appears.
+ * The first choices shown for a result: the highest-ranked candidate and, when
+ * it is modal (not Ionian), the Ionian reading of the same seven notes.
  */
-function suggested(): KeyCandidate[] {
+function primary(): KeyCandidate[] {
+  return primaryReadings(candidates);
+}
+
+/**
+ * High-scoring alternatives beyond the primary readings: the candidates within
+ * reach of the best one, plus the relative key when the winner is a tonal
+ * reading (C major also offers A minor and vice versa). Modal readings are
+ * already filtered inside `detectKey`, which drops the ones whose
+ * characteristic note never appears.
+ */
+function alternatives(primaryList: KeyCandidate[]): KeyCandidate[] {
   const best = candidates[0];
   if (!best) return [];
   const list = candidates.filter((c) => c.score >= best.score - 1.1).slice(0, 3);
@@ -72,7 +82,14 @@ function suggested(): KeyCandidate[] {
     );
     if (partner && !list.includes(partner)) list.push(partner);
   }
-  return list.sort((a, b) => b.score - a.score);
+  for (const c of primaryList) if (!list.includes(c)) list.push(c);
+  return list.filter((c) => !primaryList.includes(c)).sort((a, b) => b.score - a.score);
+}
+
+/** The keys offered by the Key select: primary readings first, then alternatives. */
+function suggested(): KeyCandidate[] {
+  const primaryList = primary();
+  return [...primaryList, ...alternatives(primaryList)];
 }
 
 // Builds the Key dropdown. The old "Show all keys" option was removed, so only the
@@ -103,7 +120,7 @@ function buildKeySelect() {
 
 function refreshKeySelect() {
   const signature = [
-    candidates.map((c) => `${c.tonic}:${c.mode}`).join(","),
+    suggested().map((c) => `${c.tonic}:${c.mode}`).join(","),
     keyValue(key.tonic, key.mode),
   ].join("|");
   if (signature === keySignature) return;
@@ -128,8 +145,12 @@ function harmonizeNow() {
 
 function analyze() {
   melody = cleanupMonophonic(raw, DEFAULT_CLEANUP);
-  candidates = detectKey(melody);
+  // Keep every candidate so the Ionian reading of the winning collection is
+  // always available, even when it falls outside the default top-6 shortlist.
+  candidates = detectKey(melody, { maxCandidates: 84 });
   if (candidates[0]) key = { tonic: candidates[0].tonic, mode: candidates[0].mode };
+  const more = $<HTMLDetailsElement>("more");
+  more.open = false;
   harmonizeNow();
   render();
 }
@@ -154,27 +175,43 @@ function render() {
     : undefined;
   drawPianoRoll($<HTMLCanvasElement>("roll"), melody, scalePcs(tonic(), mode()), tonic(), view);
 
-  const list = suggested();
-  const bestScore = list[0]?.score ?? 1;
+  const primaryList = primary();
+  const otherList = alternatives(primaryList);
+  const bestScore = candidates[0]?.score ?? 1;
+
+  const keyItem = (c: KeyCandidate, tag?: string) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    const active = c.tonic === tonic() && c.mode === mode();
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(active));
+    b.innerHTML =
+      `<span class="keyname"><b>${c.label}</b>${tag ? ` <span class="tag">${tag}</span>` : ""}` +
+      `<span class="collection">${c.collectionLabel}: ${c.collectionNotes.join(" ")}</span>` +
+      `<small>${c.reasons.join(" · ")}</small></span>` +
+      `<span class="bar"><i style="width:${Math.max(4, (c.score / bestScore) * 100)}%"></i></span>` +
+      `<span class="score">${c.score.toFixed(1)}</span>`;
+    b.onclick = () => selectKey(c);
+    li.append(b);
+    return li;
+  };
 
   $("keys").replaceChildren(
-    ...list.map((c) => {
-      const li = document.createElement("li");
-      const b = document.createElement("button");
-      const active = c.tonic === tonic() && c.mode === mode();
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(active));
-      b.innerHTML =
-        `<span class="keyname"><b>${c.label}</b>` +
-        `<span class="collection">${c.collectionLabel}: ${c.collectionNotes.join(" ")}</span>` +
-        `<small>${c.reasons.join(" · ")}</small></span>` +
-        `<span class="bar"><i style="width:${Math.max(4, (c.score / bestScore) * 100)}%"></i></span>` +
-        `<span class="score">${c.score.toFixed(1)}</span>`;
-      b.onclick = () => selectKey(c);
-      li.append(b);
-      return li;
-    }),
+    ...primaryList.map((c, i) =>
+      keyItem(c, primaryList.length > 1 ? (i === 0 ? "Detected mode" : "Ionian reading") : undefined),
+    ),
   );
+
+  const more = $<HTMLDetailsElement>("more");
+  if (otherList.length > 0) {
+    more.hidden = false;
+    $("moreSummary").textContent = `Other high-scoring keys (${otherList.length})`;
+    $("otherKeys").replaceChildren(...otherList.map((c) => keyItem(c)));
+  } else {
+    more.hidden = true;
+    more.open = false;
+    $("otherKeys").replaceChildren();
+  }
 
   $("prog").replaceChildren(
     ...harmony.map((w, i) => {

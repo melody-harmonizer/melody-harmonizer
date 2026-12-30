@@ -22,9 +22,10 @@
 
 - Key detection only *suggests* a key; the progression is always computed from the pair the user selects. Changing the key re-harmonises everything.
 - The mode is no longer chosen in its own control: it is the rotation of the tonic inside the detected collection, so selecting a different key is the only way to change it.
+- When detection returns a modal key, the interface shows it next to the Ionian reading of the same collection (e.g. `D dorian` and `C major`). The seven notes and the chord set are the same, but degrees, Roman numerals and functional weights rotate: `Dm` is `i` and starts/ends the progression in D dorian, while it is `ii` in C ionian, and minor-like modes use `PRIOR_MINOR`.
 - The functional prior is mode-dependent (minor-like modes use `PRIOR_MINOR`), so the same notes in C ionian and A aeolian give different progressions, as they should.
 - The priors were tuned on ionian and aeolian. Modal keys are now proposed by detection, so dorian, mixolydian and lydian progressions are judged by those same tables and may sound less idiomatic until the weights are tuned.
 
 ## Tests
 
-`tests/harmony.test.ts` — C ionian yields I–ii–V–I, A aeolian opens and closes on the tonic, three choices per window, correct triad and seventh naming.
+`tests/harmony.test.ts` — C ionian yields I–ii–V–I, A aeolian opens and closes on the tonic, three choices per window, correct triad and seventh naming, and the same collection read with the degrees of D dorian versus C ionian.
