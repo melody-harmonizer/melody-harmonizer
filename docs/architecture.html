@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Melody Harmonizer — architettura</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm 10mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  h1 { font-size: 20pt; margin: 0 0 1.5mm; letter-spacing: -0.01em; }
+  .sub { font-size: 9.6pt; color: #475569; margin: 0 0 3mm; line-height: 1.4; }
+  h2 { font-size: 13pt; margin: 0 0 2mm; }
+  h3 { font-size: 10pt; margin: 5mm 0 1.6mm; color: #0f172a; }
+
+  svg.diagram { width: 100%; height: auto; display: block; }
+
+  .legend { display: flex; gap: 6mm; margin-top: 2.5mm; font-size: 8.2pt; color: #475569; white-space: nowrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 1.6mm; }
+  .legend code { font-size: 7.6pt; }
+  .legend i { display: inline-block; width: 8mm; height: 0; border-top: 1.2pt solid #475569; }
+  .legend i.dash { border-top: 1.2pt dashed #2563eb; }
+  .legend i.box { height: 3.4mm; border: 0.8pt solid #94a3b8; border-radius: 1mm; background: #fff; }
+  .cap { font-size: 8.2pt; color: #64748b; margin: 2mm 0 0; line-height: 1.4; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; line-height: 1.35; }
+  thead th {
+    text-align: left; font-size: 7.6pt; letter-spacing: .04em; text-transform: uppercase;
+    color: #475569; font-weight: 600; padding: 1.6mm 2mm; background: #f1f5f9;
+    border-bottom: 0.5pt solid #cbd5e1;
+  }
+  tbody td { padding: 1.5mm 2mm; vertical-align: top; border-bottom: 0.4pt solid #e2e8f0; }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+  td.mod { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 7.7pt; white-space: nowrap; color: #1e293b; }
+  td.io { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 7.2pt; color: #475569; }
+  .muted { color: #64748b; }
+
+  .notes { display: flex; gap: 6mm; margin-top: 5mm; }
+  .notes > div { flex: 1; border-left: 1.2pt solid #cbd5e1; padding-left: 3mm; }
+  .notes p { font-size: 8.2pt; line-height: 1.45; margin: 0 0 1.4mm; color: #334155; }
+  .notes b { color: #0f172a; }
+  .foot { position: fixed; bottom: 0; font-size: 7.2pt; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGINA 1 ============================ -->
+<section class="page">
+  <h1>Melody Harmonizer — schema a blocchi</h1>
+  <p class="sub">
+    Canta o carica una melodia → note → tonalità → accordi scelti con Viterbi → ascolto.
+    Ogni blocco corrisponde a un modulo di <code>src/</code>; le frecce indicano il dato che passa.
+  </p>
+
+  <svg class="diagram" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg" role="img"
+       aria-label="Schema a blocchi della pipeline del Melody Harmonizer">
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5"
+              markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+      </marker>
+      <marker id="arwb" viewBox="0 0 10 10" refX="9" refY="5"
+              markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/>
+      </marker>
+    </defs>
+
+    <style>
+      .band { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1; }
+      .stage { font: 600 8.4px "Helvetica Neue", Helvetica, Arial, sans-serif;
+               letter-spacing: 1.1px; fill: #94a3b8; }
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.2; }
+      .box.accent { stroke: #64748b; }
+      .t { font: 600 12.6px "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #0f172a; }
+      .s { font: 400 9.2px "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #64748b; }
+      .lbl { font: 400 8.8px "Helvetica Neue", Helvetica, Arial, sans-serif; fill: #64748b; }
+      .lbl.blue { fill: #2563eb; }
+      .data { fill: none; stroke: #475569; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+      .ctrl { fill: none; stroke: #2563eb; stroke-width: 1.2; stroke-dasharray: 4 3;
+              stroke-linecap: round; stroke-linejoin: round; }
+      .shared { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4 3; }
+    </style>
+
+    <!-- Fondamenta condivise -->
+    <rect class="shared" x="64" y="0" width="576" height="28" rx="5"/>
+    <text class="s" x="76" y="18">Fondamenta condivise — <tspan font-weight="600" fill="#334155">modes.ts</tspan>: tavole dei 7 modi · <tspan font-weight="600" fill="#334155">types.ts</tspan>: contratti dati</text>
+
+    <!-- Bande -->
+    <rect class="band" x="64" y="38"  width="576" height="70" rx="6"/>
+    <rect class="band" x="64" y="116" width="576" height="130" rx="6"/>
+    <rect class="band" x="64" y="254" width="576" height="146" rx="6"/>
+    <rect class="band" x="64" y="408" width="576" height="92" rx="6"/>
+    <rect class="band" x="64" y="508" width="576" height="82" rx="6"/>
+    <rect class="band" x="64" y="598" width="576" height="102" rx="6"/>
+
+    <text class="stage" x="76" y="52">INGRESSO AUDIO</text>
+    <text class="stage" x="76" y="130">DECODIFICA E TRASCRIZIONE</text>
+    <text class="stage" x="76" y="268">ANALISI</text>
+    <text class="stage" x="76" y="422">DECISIONE</text>
+    <text class="stage" x="76" y="522">ORCHESTRAZIONE</text>
+    <text class="stage" x="76" y="612">USCITA</text>
+
+    <!-- ===== Banda 1 ===== -->
+    <rect class="box" x="80"  y="58" width="150" height="44" rx="6"/>
+    <text class="t" x="92" y="77">metronome.ts</text>
+    <text class="s" x="92" y="93">count-in · click</text>
+
+    <rect class="box" x="250" y="58" width="160" height="44" rx="6"/>
+    <text class="t" x="262" y="77">recorder.ts</text>
+    <text class="s" x="262" y="93">microfono, senza processing</text>
+
+    <rect class="box" x="440" y="58" width="160" height="44" rx="6"/>
+    <text class="t" x="452" y="77">file audio</text>
+    <text class="s" x="452" y="93">upload (wav, mp3, …)</text>
+
+    <!-- ===== Banda 2 ===== -->
+    <rect class="box" x="240" y="136" width="180" height="44" rx="6"/>
+    <text class="t" x="252" y="155">decode.ts</text>
+    <text class="s" x="252" y="171">mono · 22 050 Hz</text>
+
+    <rect class="box" x="240" y="196" width="180" height="44" rx="6"/>
+    <text class="t" x="252" y="215">transcriber.ts</text>
+    <text class="s" x="252" y="231">Basic Pitch → note</text>
+
+    <!-- ===== Banda 3 ===== -->
+    <rect class="box" x="240" y="274" width="180" height="44" rx="6"/>
+    <text class="t" x="252" y="293">cleanup.ts</text>
+    <text class="s" x="252" y="309">filtra · fonde · monofonico</text>
+
+    <rect class="box" x="90"  y="334" width="200" height="44" rx="6"/>
+    <text class="t" x="102" y="353">grid.ts</text>
+    <text class="s" x="102" y="369">finestre · BPM · offset</text>
+
+    <rect class="box" x="390" y="334" width="210" height="44" rx="6"/>
+    <text class="t" x="402" y="353">keyDetection.ts</text>
+    <text class="s" x="402" y="369">collezione + tonica + modo</text>
+
+    <!-- ===== Banda 4 ===== -->
+    <rect class="box accent" x="200" y="428" width="200" height="44" rx="6"/>
+    <text class="t" x="212" y="447">harmony.ts</text>
+    <text class="s" x="212" y="463">accordi diatonici + fit</text>
+
+    <rect class="box accent" x="480" y="428" width="160" height="44" rx="6"/>
+    <text class="t" x="492" y="447">viterbi.ts</text>
+    <text class="s" x="492" y="463">percorso ottimo</text>
+
+    <!-- ===== Banda 5 ===== -->
+    <rect class="box accent" x="150" y="530" width="300" height="44" rx="6"/>
+    <text class="t" x="162" y="549">main.ts</text>
+    <text class="s" x="162" y="565">stato dell'app · orchestrazione · ricalcolo</text>
+
+    <!-- ===== Banda 6 ===== -->
+    <rect class="box" x="110" y="620" width="190" height="44" rx="6"/>
+    <text class="t" x="122" y="639">ui/pianoRoll.ts</text>
+    <text class="s" x="122" y="655">canvas: note + accordi</text>
+
+    <rect class="box" x="410" y="620" width="190" height="44" rx="6"/>
+    <text class="t" x="422" y="639">audio/playback.ts</text>
+    <text class="s" x="422" y="655">Web Audio: melodia + accordi</text>
+
+    <!-- ===== Archi dati ===== -->
+    <path class="data" d="M330 102 V136" marker-end="url(#arw)"/>
+    <path class="data" d="M520 102 V112 H330"/>
+    <path class="data" d="M330 180 V196" marker-end="url(#arw)"/>
+    <path class="data" d="M330 240 V274" marker-end="url(#arw)"/>
+
+    <path class="data" d="M330 318 V326"/>
+    <path class="data" d="M190 326 H495"/>
+    <path class="data" d="M190 326 V334" marker-end="url(#arw)"/>
+    <path class="data" d="M495 326 V334" marker-end="url(#arw)"/>
+
+    <path class="data" d="M190 378 V412 H300 V428" marker-end="url(#arw)"/>
+    <path class="data" d="M495 378 V412 H300"/>
+
+    <path class="data" d="M300 472 V530" marker-end="url(#arw)"/>
+    <path class="data" d="M400 450 H480" marker-start="url(#arw)" marker-end="url(#arw)"/>
+
+    <path class="data" d="M600 356 H662 V552 H450" marker-end="url(#arw)"/>
+    <path class="data" d="M220 574 V620" marker-end="url(#arw)"/>
+    <path class="data" d="M440 574 V620" marker-end="url(#arw)"/>
+
+    <!-- ===== Archi di controllo ===== -->
+    <path class="ctrl" d="M80 80 H36 V356 H90" marker-end="url(#arwb)"/>
+    <path class="ctrl" d="M340 530 V472" marker-end="url(#arwb)"/>
+
+    <!-- ===== Etichette ===== -->
+    <text class="lbl" x="336" y="128">ArrayBuffer</text>
+    <text class="lbl" x="336" y="192">AudioBuffer · mono</text>
+    <text class="lbl" x="336" y="262">RawNote[]</text>
+    <text class="lbl" x="430" y="300">MelodyNote[]</text>
+    <text class="lbl" x="196" y="406">Window[]</text>
+    <text class="lbl" x="489" y="406" text-anchor="end">tonalità</text>
+    <text class="lbl" x="440" y="444" text-anchor="middle">emit · path · through</text>
+    <text class="lbl" x="294" y="502" text-anchor="end">HarmonizedWindow[]</text>
+    <text class="lbl blue" x="348" y="502">ricomputa</text>
+    <text class="lbl" x="228" y="602">note + accordi</text>
+    <text class="lbl" x="448" y="602">melodia + accordi</text>
+    <text class="lbl" x="562" y="546" text-anchor="middle">KeyCandidate[]</text>
+    <text class="lbl blue" x="30" y="230" text-anchor="middle"
+          transform="rotate(-90 30 230)">offset (count-in)</text>
+  </svg>
+
+  <div class="legend">
+    <span><i></i> dato che passa</span>
+    <span><i class="dash"></i> parametro / controllo</span>
+    <span><i class="box"></i> un modulo = un file di <code>src/</code></span>
+  </div>
+  <p class="cap">Il modo non è stimato a parte: è la rotazione della tonica dentro la collezione scelta (vedi <code>modes.ts</code>).</p>
+
+  <h3 style="margin-top:6mm">Tre livelli di ricalcolo</h3>
+  <div class="notes" style="margin-top:0">
+    <div>
+      <p><b>1 · Audio nuovo</b><br>decode → transcribe → cleanup → keyDetection → harmonize → render. È l'unico percorso che ricostruisce melodia e candidati.</p>
+    </div>
+    <div>
+      <p><b>2 · Parametri</b><br>tonalità, triade/settima, BPM, tempo, shift, finestre per battuta: si rieseguono solo <code>grid</code> + <code>harmony</code> (Viterbi) e il render, senza ritrascrivere.</p>
+    </div>
+    <div>
+      <p><b>3 · Alternativa</b><br>click su un accordo: cambia solo la scelta per quella finestra (<code>pick</code>), nessun ricalcolo.</p>
+    </div>
+  </div>
+
+  <p class="foot">Melody Harmonizer · architettura · 1 / 2</p>
+</section>
+
+<!-- ============================ PAGINA 2 ============================ -->
+<section class="page">
+  <h2>Moduli e responsabilità</h2>
+  <p class="sub" style="margin-bottom:2.5mm">
+    Il core non importa mai <code>audio</code> né <code>ui</code>: la dipendenza va in un solo verso,
+    e <code>main.ts</code> è l'unico punto che li mette in comunicazione.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th style="width:21%">Modulo</th><th style="width:56%">Responsabilità</th><th style="width:23%">Ingresso → Uscita</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mod">audio/recorder.ts</td>
+          <td>Cattura dal microfono senza processing: niente echo-cancel, noise-suppression o AGC, che altererebbero l'intonazione.</td>
+          <td class="io">microfono → ArrayBuffer</td></tr>
+      <tr><td class="mod">audio/metronome.ts</td>
+          <td>Count-in di una battuta e click opzionale durante la registrazione; espone l'istante del primo downbeat.</td>
+          <td class="io">BPM, beat/battuta → offset</td></tr>
+      <tr><td class="mod">audio/decode.ts</td>
+          <td>Decodifica il file e lo riduce a mono a 22 050 Hz, il formato atteso da Basic Pitch.</td>
+          <td class="io">ArrayBuffer → AudioBuffer</td></tr>
+      <tr><td class="mod">audio/transcriber.ts</td>
+          <td>Unico punto del progetto che conosce Basic Pitch: frame, onset e contorni diventano note.</td>
+          <td class="io">AudioBuffer → RawNote[]</td></tr>
+      <tr><td class="mod">core/cleanup.ts</td>
+          <td>Da polifonico a monofonico: scarta note troppo brevi o deboli, risolve le sovrapposizioni e fonde le note uguali quasi adiacenti.</td>
+          <td class="io">RawNote[] → MelodyNote[]</td></tr>
+      <tr><td class="mod">core/keyDetection.ts</td>
+          <td>Due stadi: la <b>collezione</b> (una delle 12 scale maggiori, dal profilo di durata) e la <b>tonica</b> (prima e ultima nota, durata, triade). Scarta i modi la cui nota caratteristica non compare.</td>
+          <td class="io">MelodyNote[] → KeyCandidate[]</td></tr>
+      <tr><td class="mod">core/modes.ts</td>
+          <td>Tavole dei sette modi: intervalli, ordine per grado, nomi brevi. È la definizione condivisa di "tonalità".</td>
+          <td class="io">costanti</td></tr>
+      <tr><td class="mod">core/grid.ts</td>
+          <td>Griglia metrica: divide la melodia in finestre (una battuta o mezza) e calcola la parte di ogni nota che cade dentro ciascuna.</td>
+          <td class="io">MelodyNote[] + Grid → Window[]</td></tr>
+      <tr><td class="mod">core/harmony.ts</td>
+          <td>Costruisce i 7 accordi diatonici, ne misura il <i>fit</i> su ogni finestra, applica prior e pesi di transizione, chiede il percorso a Viterbi e restituisce anche le due alternative migliori.</td>
+          <td class="io">Window[] + tonalità → HarmonizedWindow[]</td></tr>
+      <tr><td class="mod">core/viterbi.ts</td>
+          <td>Programmazione dinamica forward/backward: massimizza emissioni + transizioni + bonus di inizio/fine. La matrice <code>through</code> serve per leggere le alternative senza ricalcolare.</td>
+          <td class="io">matrici → path, score, through</td></tr>
+      <tr><td class="mod">core/types.ts</td>
+          <td>Contratti dati condivisi tra trascrizione, analisi e interfaccia.</td>
+          <td class="io">—</td></tr>
+      <tr><td class="mod">main.ts</td>
+          <td>Stato dell'app e orchestrazione: <code>analyze()</code> per l'audio, <code>harmonizeNow()</code> per i parametri, <code>render()</code> per la UI; collega tutti i moduli.</td>
+          <td class="io">eventi UI → moduli</td></tr>
+      <tr><td class="mod">ui/pianoRoll.ts</td>
+          <td>Disegna su canvas le righe della scala, la tonica, le note e le finestre con l'accordo scelto.</td>
+          <td class="io">note + vista → canvas</td></tr>
+      <tr><td class="mod">audio/playback.ts</td>
+          <td>Sintesi Web Audio: melodia (triangle) e accordi (sine) a partire dal primo downbeat.</td>
+          <td class="io">note + accordi → audio</td></tr>
+    </tbody>
+  </table>
+
+  <div class="notes">
+    <div>
+      <h3>Contratti dati</h3>
+      <p><b>RawNote</b> — nota grezza e polifonica prodotta da Basic Pitch.</p>
+      <p><b>MelodyNote</b> — nota monofonica: il contratto tra trascrizione e analisi.</p>
+      <p><b>Window</b> — intervallo metrico con le note (e il loro overlap) che vi cadono dentro.</p>
+      <p><b>HarmonizedWindow</b> — finestra + <code>choices</code>: l'accordo scelto da Viterbi e le due alternative migliori.</p>
+    </div>
+    <div>
+      <h3>Limiti noti</h3>
+      <p>Il riconoscimento lavora meglio su melodie monofoniche; i click del metronomo captati dal microfono possono sporcare la stima della tonalità.</p>
+      <p>La tonalità è una classifica: dentro una collezione i sette modi condividono le stesse note, quindi solo gli accenti (prima nota, ultima nota, durata) li distinguono.</p>
+      <p>Un modo viene proposto solo se la melodia suona la sua nota caratteristica (es. B naturale per D dorian, F naturale per G mixolydian).</p>
+    </div>
+  </div>
+
+  <p class="foot">Melody Harmonizer · architettura · 2 / 2</p>
+</section>
+
+</body>
+</html>

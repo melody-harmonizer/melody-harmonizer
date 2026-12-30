@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Key Detection Module Troubleshooting</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: #1f2933;
+    font-size: 10.5px;
+    line-height: 1.45;
+    margin: 0;
+  }
+  h1 { font-size: 21px; margin: 0 0 2px; letter-spacing: -0.3px; }
+  h2 { font-size: 13px; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d9e2ec; }
+  p { margin: 5px 0; }
+  .sub { color: #627d98; font-size: 10px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+  th, td { border: 1px solid #d9e2ec; padding: 4px 5px; text-align: left; vertical-align: top; }
+  th { background: #f0f4f8; font-size: 9.5px; font-weight: 600; }
+  td { font-size: 9.8px; }
+  td.file { font-family: "SF Mono", Menlo, monospace; font-size: 8.6px; }
+  td.expected { white-space: nowrap; }
+  td.ok { background: #e6f6ec; }
+  td.miss { background: #fdecec; }
+  .mark { font-size: 8px; font-weight: 700; margin-left: 3px; opacity: 0.8; }
+  tr.highlight td { background: #eef4fb; font-weight: 600; }
+  .num { text-align: right; white-space: nowrap; }
+  .note { background: #f7f9fb; border-left: 3px solid #9fb3c8; padding: 7px 9px; margin: 8px 0; }
+  .kpi { display: flex; gap: 8px; margin: 10px 0 4px; }
+  .kpi div { flex: 1; border: 1px solid #d9e2ec; border-radius: 4px; padding: 7px 9px; background: #fbfcfe; }
+  .kpi b { display: block; font-size: 16px; color: #243b53; }
+  .kpi span { color: #627d98; font-size: 9px; }
+  code { font-family: "SF Mono", Menlo, monospace; font-size: 9px; background: #f0f4f8; padding: 0 2px; }
+  ul { margin: 4px 0 6px 16px; padding: 0; }
+  li { margin: 2px 0; }
+  .small { font-size: 9px; color: #627d98; }
+  .avoid { page-break-inside: avoid; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>Key Detection Module Troubleshooting</h1>
+<div class="sub">GuitarSet solo benchmark · weight tuning + relative-major guard · clean (JAMS) vs transcribed notes · generated 2026-12-28</div>
+
+<div class="kpi">
+  <div><b>45.6%</b><span>full key on all 180 clean tracks (was 32.2%)</span></div>
+  <div><b>72.2%</b><span>collection top-1 (was 69.4%)</span></div>
+  <div><b>12/24</b><span>full key on transcribed audio (was 9/24)</span></div>
+  <div><b>180/180</b><span>full key on the synthetic seven-mode corpus</span></div>
+</div>
+
+<h2>1. What changed and why</h2>
+<p>
+The tonic score is the sum of four independent cues: the melody ends on the note, starts on it, carries a large
+share of the duration, or has its triad present. <code>endingWeight = 2</code> made the last note dominate. In
+improvised solos the last note is often the dominant or the mediant, not the tonic, so the ending cue pulled the
+prediction away from the annotated key and, worse, overrode the collection fit.
+</p>
+<p>
+The tuning therefore flattened the cues and added one rule: <code>relativeMajorGuard</code>. Major and relative
+minor share the same seven notes, so a melody that opens on the relative major of its final note (<code>C … A</code>)
+is ambiguous; the start cue is dropped for that candidate and the ending decides. The tuning was validated on the
+full clean set and on a performer split (players 00–01 / 02–03 / 04–05).
+</p>
+<p>
+A second pass weighted the triad bonus by the share of the melody duration covered by the triad
+(<code>triadByDuration</code>, <code>triadWeight</code> 0.5): the triad is present in
+99.4% of the tracks, so the flat bonus barely discriminated between candidates,
+while the coverage share does. The alternative of scaling the start/end cues by note duration was measured across
+21 factor shapes and rejected: the best lowered full key on the clean set and on the transcribed subset. Near-ties
+are now exposed: candidates within <code>tieThreshold</code> of the winner are marked <code>tied</code>.
+</p>
+
+<table class="avoid">
+  <thead>
+    <tr><th>Parameter</th><th class="num">Before</th><th class="num">After</th><th>Cue</th></tr>
+  </thead>
+  <tbody>
+<tr><td><code>endingWeight</code></td><td class="num">2</td><td class="num">1</td><td>the melody ends on the candidate tonic</td></tr>
+<tr><td><code>firstWeight</code></td><td class="num">0.8</td><td class="num">1</td><td>the melody starts on the candidate tonic</td></tr>
+<tr><td><code>durationWeight</code></td><td class="num">1.2</td><td class="num">0.6</td><td>share of the duration carried by the candidate tonic</td></tr>
+<tr><td><code>relativeMajorGuard</code></td><td class="num">false</td><td class="num">true</td><td>ignore the start cue when the first note is the relative major of the last note</td></tr>
+<tr><td><code>triadWeight</code></td><td class="num">0.8</td><td class="num">0.5</td><td>the diatonic triad of the candidate tonic is fully present</td></tr>
+<tr><td><code>triadByDuration</code></td><td class="num">false</td><td class="num">true</td><td>scale the triad bonus by the share of the duration covered by the triad</td></tr>
+<tr><td><code>collectionWeight</code></td><td class="num">3</td><td class="num">3</td><td>how much the collection fit counts (unchanged)</td></tr>
+<tr><td><code>collectionGate</code></td><td class="num">0.15</td><td class="num">0.15</td><td>how far a collection may trail the best one (unchanged)</td></tr>
+<tr><td><code>tonalBonus</code></td><td class="num">0.1</td><td class="num">0.1</td><td>tie-break in favour of ionian and aeolian (unchanged)</td></tr>
+<tr><td><code>tieThreshold</code></td><td class="num">—</td><td class="num">0.15</td><td>candidates within this score of the winner are marked tied</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Results</h2>
+<p>
+On the 180 clean GuitarSet tracks, full key goes from 32.2% to
+45.6% and the tonic from 40.0% to
+56.7%. Collection top-1 improves slightly (69.4% →
+72.2%); top-3 is marginally lower (82.2% →
+81.1%), which is the expected cost of a stricter ranking.
+</p>
+
+<table class="avoid">
+  <thead>
+    <tr>
+      <th>Note source (24 audio tracks)</th>
+      <th class="num">Coll top-1 before</th><th class="num">Coll top-1 after</th>
+      <th class="num">Coll top-3 before</th><th class="num">Coll top-3 after</th>
+      <th class="num">Full key before</th><th class="num">Full key after</th>
+    </tr>
+  </thead>
+  <tbody>
+<tr>
+      <td>Clean (JAMS <code>note_midi</code>)</td>
+      <td>62.5%</td>
+      <td>66.7%</td>
+      <td>87.5%</td>
+      <td>79.2%</td>
+      <td>37.5%</td>
+      <td>50.0%</td>
+    </tr>
+<tr>
+      <td>Raw Basic Pitch (transcriber only)</td>
+      <td>62.5%</td>
+      <td>66.7%</td>
+      <td>79.2%</td>
+      <td>79.2%</td>
+      <td>29.2%</td>
+      <td>37.5%</td>
+    </tr>
+<tr class="highlight">
+      <td>Cleaned (transcriber + cleanup)</td>
+      <td>58.3%</td>
+      <td>62.5%</td>
+      <td>83.3%</td>
+      <td>75.0%</td>
+      <td>37.5%</td>
+      <td>50.0%</td>
+    </tr>
+  </tbody>
+</table>
+<p class="small">
+“Clean” is the JAMS transcription, used as the reference ceiling. “Raw” is Basic Pitch output as it comes out of
+the model; “cleaned” is what the app actually feeds to <code>detectKey</code> after <code>cleanupMonophonic</code>.
+</p>
+
+<h2>3. Files where the change flips the answer</h2>
+<p>
+Of the 24 transcribed tracks, 5 change status between the old and the new
+weights on cleaned notes.
+</p>
+<table class="avoid">
+  <thead>
+    <tr>
+      <th>File</th><th>Expected key</th>
+      <th>Clean notes, before</th><th>Clean notes, after</th>
+      <th>Cleaned notes, before</th><th>Cleaned notes, after</th>
+      <th class="num">Notes clean / cleaned</th>
+    </tr>
+  </thead>
+  <tbody>
+<tr>
+      <td class="file">04_SS1-100-C#_solo_mic.wav</td>
+      <td class="expected">C# major</td>
+      <td class="miss">C locrian <span class="mark">MISS</span></td>
+      <td class="ok">C♯ major <span class="mark">OK</span></td>
+      <td class="miss">B lydian <span class="mark">MISS</span></td>
+      <td class="ok">C♯ major <span class="mark">OK</span></td>
+      <td class="num">71 / 63</td>
+    </tr>
+<tr>
+      <td class="file">05_BN3-119-G_solo_mic.wav</td>
+      <td class="expected">G major</td>
+      <td class="miss">B minor <span class="mark">MISS</span></td>
+      <td class="miss">B minor <span class="mark">MISS</span></td>
+      <td class="miss">C lydian <span class="mark">MISS</span></td>
+      <td class="miss">D major <span class="mark">MISS</span></td>
+      <td class="num">62 / 66</td>
+    </tr>
+<tr>
+      <td class="file">00_Rock3-117-Bb_solo_mic.wav</td>
+      <td class="expected">Bb major</td>
+      <td class="miss">F mixolydian <span class="mark">MISS</span></td>
+      <td class="ok">B♭ major <span class="mark">OK</span></td>
+      <td class="miss">A locrian <span class="mark">MISS</span></td>
+      <td class="ok">B♭ major <span class="mark">OK</span></td>
+      <td class="num">159 / 88</td>
+    </tr>
+<tr>
+      <td class="file">01_Jazz1-200-B_solo_mic.wav</td>
+      <td class="expected">B major</td>
+      <td class="miss">F♯ locrian <span class="mark">MISS</span></td>
+      <td class="miss">B phrygian <span class="mark">MISS</span></td>
+      <td class="miss">F♯ minor <span class="mark">MISS</span></td>
+      <td class="miss">B minor <span class="mark">MISS</span></td>
+      <td class="num">84 / 63</td>
+    </tr>
+<tr>
+      <td class="file">02_Jazz2-187-F#_solo_mic.wav</td>
+      <td class="expected">F# minor</td>
+      <td class="miss">C♯ minor <span class="mark">MISS</span></td>
+      <td class="ok">F♯ minor <span class="mark">OK</span></td>
+      <td class="miss">B mixolydian <span class="mark">MISS</span></td>
+      <td class="ok">F♯ minor <span class="mark">OK</span></td>
+      <td class="num">55 / 55</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Why the full key is the hard part</h2>
+<p>
+Of the 98 misses on the clean set, the breakdown is:
+</p>
+<table class="avoid">
+  <thead><tr><th>Outcome</th><th class="num">Tracks</th><th class="num">Share</th></tr></thead>
+  <tbody>
+<tr><td>full key correct (tonic + mode)</td><td class="num">82/180</td><td class="num">45.6%</td></tr>
+<tr><td>right collection, wrong tonic — modal rotation</td><td class="num">41/180</td><td class="num">22.8%</td></tr>
+<tr><td>right collection, wrong tonic — relative major/minor</td><td class="num">7/180</td><td class="num">3.9%</td></tr>
+<tr><td>right tonic, wrong collection</td><td class="num">20/180</td><td class="num">11.1%</td></tr>
+<tr><td>both wrong</td><td class="num">30/180</td><td class="num">16.7%</td></tr>
+  </tbody>
+</table>
+<p>
+130/180 of the tracks have the right
+seven notes but the wrong home note: within one collection the seven rotations share the same pitch classes, so only
+emphasis can separate them. GuitarSet's <code>key_mode</code> labels the progression, not the improvised solo, so a
+solo that insists on E phrygian over a C major tune is scored as a miss even when the description of the solo is
+reasonable.
+</p>
+
+<p>
+How reliable each cue is on its own, measured against the annotation:
+</p>
+<table class="avoid">
+  <thead><tr><th>Cue</th><th class="num">Tracks</th><th class="num">Hit rate</th></tr></thead>
+  <tbody>
+<tr><td>melody ends on the tonic</td><td class="num">69/180</td><td class="num">38.3%</td></tr>
+<tr><td>melody starts on the tonic</td><td class="num">55/180</td><td class="num">30.6%</td></tr>
+<tr><td>the tonic carries the most duration</td><td class="num">69/180</td><td class="num">38.3%</td></tr>
+<tr><td>the tonic is the most repeated note</td><td class="num">60/180</td><td class="num">33.3%</td></tr>
+<tr><td>the tonic owns the single longest note</td><td class="num">61/180</td><td class="num">33.9%</td></tr>
+<tr><td>the tonic triad is fully present</td><td class="num">179/180</td><td class="num">99.4%</td></tr>
+<tr><td>correct key somewhere in the top-3</td><td class="num">106/180</td><td class="num">58.9%</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  The triad cue is almost constant as a bare presence check: in 99.4% of the tracks
+  the triad of the annotated tonic is present, so it is weighted by its duration coverage instead. The tonic decision
+  is still carried by cues that are each right about a third of the time; the <code>tied</code> flag exposes the cases
+  where the top candidates are too close to call.
+</div>
+
+<h2>5. Coverage of the seven modes</h2>
+<p>
+GuitarSet only contains major and minor labels, so modes such as dorian, phrygian, lydian, mixolydian and locrian
+are never tested directly. A synthetic corpus of 180 melodies (7 modes × 12 tonics plus
+variants that open on the third or the fifth, every degree present so the characteristic note of the mode is always
+there) is generated by <code>npm run dataset:modal</code> and scored by <code>npm run benchmark:modal</code>.
+</p>
+
+<table class="avoid">
+  <thead><tr><th>Mode</th><th class="num">Melodies</th><th class="num">Full key</th><th class="num">Rate</th></tr></thead>
+  <tbody>
+<tr><td>ionian</td><td class="num">30</td><td class="num">30/30</td><td class="num">100.0%</td></tr>
+<tr><td>dorian</td><td class="num">24</td><td class="num">24/24</td><td class="num">100.0%</td></tr>
+<tr><td>phrygian</td><td class="num">24</td><td class="num">24/24</td><td class="num">100.0%</td></tr>
+<tr><td>lydian</td><td class="num">24</td><td class="num">24/24</td><td class="num">100.0%</td></tr>
+<tr><td>mixolydian</td><td class="num">24</td><td class="num">24/24</td><td class="num">100.0%</td></tr>
+<tr><td>aeolian</td><td class="num">30</td><td class="num">30/30</td><td class="num">100.0%</td></tr>
+<tr><td>locrian</td><td class="num">24</td><td class="num">24/24</td><td class="num">100.0%</td></tr>
+  </tbody>
+</table>
+<p>
+All seven modes are recognised when the tonic is emphasised. Removing the cadential tonic from the same melodies
+leaves the collection correct in every case but drops the full key to 46.7%:
+the note set identifies the scale, only the emphasis identifies the home note.
+</p>
+
+
+<h2>6. Method notes</h2>
+<ul>
+  <li><b>Ground truth:</b> <code>key_mode</code> in the GuitarSet JAMS files, e.g. <code>Gb:major</code>, <code>Ab:minor</code>.</li>
+  <li><b>Minor keys:</b> the detector works with major collections, so a minor key is compared against its relative major collection (tonic + 3 semitones).</li>
+  <li><b>Clean notes:</b> every <code>note_midi</code> annotation (GuitarSet stores one per string) merged and sorted by onset; MIDI values are fractional and rounded to the nearest semitone.</li>
+  <li><b>Metrics:</b> collection top-1 / top-3, full key (tonic + mode), tonic, mode. Full key is the strictest, collection top-3 the most forgiving.</li>
+  <li><b>Ties:</b> candidates within <code>tieThreshold</code> (0.15) of the winner are marked <code>tied</code>; the winner carries the same flag, so <code>candidates[0].tied</code> means the answer is ambiguous.</li>
+  <li><b>Benchmarks are print-only:</b> they never fail the build and are not part of CI.</li>
+  <li><b>Reproduce:</b> <code>npm run benchmark:final</code> (180 clean tracks), <code>npm run benchmark:audio</code> (transcribed notes, cached), <code>npm run benchmark:modal</code> (seven-mode corpus), <code>npm run benchmark:diff</code> (per-track before/after).</li>
+</ul>
+
+</body>
+</html>

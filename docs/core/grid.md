@@ -4,6 +4,7 @@
 
 ## What it manages
 
+
 - **`TimeSig`** and **`BEATS_PER_BAR`** — 4/4, 3/4, 2/4, 6/8. In 6/8 the "beat" is the dotted quarter, so a bar contains 2 beats.
 - **`Grid`** — `{ bpm, timeSig, offset }`, where `offset` is the number of seconds from the start of the audio at which the first downbeat falls.
 - **`beatSeconds(g)` / `barSeconds(g)`** — the arithmetic derived from the grid.

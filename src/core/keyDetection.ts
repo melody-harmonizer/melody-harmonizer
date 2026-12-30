@@ -8,6 +8,39 @@ export const PITCH_CLASS_NAMES = [
 
 const MAJOR = MODE_INTERVALS.ionian;
 
+/** Properly spelled notes of each major collection, indexed by root pitch class. */
+const COLLECTION_NOTES: readonly (readonly string[])[] = [
+  ["C", "D", "E", "F", "G", "A", "B"],
+  ["C♯", "D♯", "E♯", "F♯", "G♯", "A♯", "B♯"],
+  ["D", "E", "F♯", "G", "A", "B", "C♯"],
+  ["E♭", "F", "G", "A♭", "B♭", "C", "D"],
+  ["E", "F♯", "G♯", "A", "B", "C♯", "D♯"],
+  ["F", "G", "A", "B♭", "C", "D", "E"],
+  ["F♯", "G♯", "A♯", "B", "C♯", "D♯", "E♯"],
+  ["G", "A", "B", "C", "D", "E", "F♯"],
+  ["A♭", "B♭", "C", "D♭", "E♭", "F", "G"],
+  ["A", "B", "C♯", "D", "E", "F♯", "G♯"],
+  ["B♭", "C", "D", "E♭", "F", "G", "A"],
+  ["B", "C♯", "D♯", "E", "F♯", "G♯", "A♯"],
+];
+
+const wrapPc = (pc: number) => ((pc % 12) + 12) % 12;
+
+/** Human-readable name of the major collection with the given root, e.g. "C major collection". */
+export const collectionLabel = (root: number): string =>
+  `${PITCH_CLASS_NAMES[wrapPc(root)]} major collection`;
+
+/** The seven notes of the major collection with the given root, in scale order. */
+export const collectionNotes = (root: number): string[] => [
+  ...COLLECTION_NOTES[wrapPc(root)],
+];
+
+/** Root of the major collection that contains `tonic` as a degree of `mode`. */
+export function collectionRootOf(tonic: number, mode: ModeName): number {
+  const degree = MODE_ORDER.indexOf(mode);
+  return wrapPc(wrapPc(tonic) - MAJOR[degree]);
+}
+
 /**
  * The note (in semitones above the tonic) that tells a mode apart from its
  * closest tonal reading: the major 6th for dorian, the flat 2nd for phrygian,
@@ -30,10 +63,28 @@ export interface KeyDetectionOptions {
   endingWeight: number;
   /** Weight of the cue "the melody starts on this note". */
   firstWeight: number;
+  /**
+   * When the melody starts on the relative major of its final note, the first
+   * note is ambiguous: C ... A reads as A minor, not C major. With this on, the
+   * "starts on" cue is ignored for that tonic.
+   */
+  relativeMajorGuard: boolean;
   /** Weight of the cue "this note carries a large share of the duration". */
   durationWeight: number;
-  /** Weight of the cue "the diatonic triad of this note is fully present". */
+  /**
+   * Weight of the triad cue: the diatonic triad of the candidate tonic is fully
+   * present. With `triadByDuration` on, it is scaled by the share of the
+   * melody's duration covered by the three triad notes.
+   */
   triadWeight: number;
+  /** Scale the triad bonus by the duration share of the triad (off = flat bonus). */
+  triadByDuration: boolean;
+  /**
+   * Scale the ending/first-note cues by the note's duration relative to the
+   * average note (shorter notes count less, up to full weight at the average).
+   * Off by default: on GuitarSet it lowers full key from 45.0% to 39.4%.
+   */
+  durationScaledCues: boolean;
   /** How much the collection fit counts compared with the tonic cues. */
   collectionWeight: number;
   /**
@@ -45,20 +96,30 @@ export interface KeyDetectionOptions {
   tonalBonus: number;
   /** How many candidates are returned. */
   maxCandidates: number;
+  /**
+   * Candidates within this score distance from the winner are marked `tied`.
+   * 0.15 flags the near-ties of the GuitarSet clean set (60% of the tracks
+   * with the tuned defaults); exact zero-margin ties are always flagged.
+   */
+  tieThreshold: number;
 }
 
 export const DEFAULT_KEY_OPTIONS: KeyDetectionOptions = {
-  endingWeight: 2,
-  firstWeight: 0.8,
-  durationWeight: 1.2,
-  triadWeight: 0.8,
+  endingWeight: 1,
+  firstWeight: 1,
+  relativeMajorGuard: true,
+  durationWeight: 0.6,
+  triadWeight: 0.5,
+  triadByDuration: true,
+  durationScaledCues: false,
   collectionWeight: 3,
   collectionGate: 0.15,
   tonalBonus: 0.1,
   maxCandidates: 6,
+  tieThreshold: 0.15,
 };
 
-const pcOf = (midi: number) => ((midi % 12) + 12) % 12;
+const pcOf = (midi: number) => wrapPc(midi);
 
 /** One of the 12 major scales, as 7 pitch classes in scale-degree order. */
 function majorScale(root: number): number[] {
@@ -71,17 +132,29 @@ interface Profile {
   total: number;
   first: number;
   last: number;
+  firstDuration: number;
+  lastDuration: number;
+  meanDuration: number;
 }
 
 function profileOf(notes: MelodyNote[]): Profile {
   const weight = new Array<number>(12).fill(0);
   for (const n of notes) weight[pcOf(n.midi)] += n.duration;
+  const total = weight.reduce((s, v) => s + v, 0);
   return {
     weight,
-    total: weight.reduce((s, v) => s + v, 0),
+    total,
     first: pcOf(notes[0].midi),
     last: pcOf(notes[notes.length - 1].midi),
+    firstDuration: notes[0].duration,
+    lastDuration: notes[notes.length - 1].duration,
+    meanDuration: total / notes.length,
   };
+}
+
+/** Factor in (0, 1] for the first/last cue: short notes count less, long ones full. */
+function cueDurationFactor(duration: number, meanDuration: number): number {
+  return meanDuration > 0 ? Math.min(1, duration / meanDuration) : 1;
 }
 
 /**
@@ -110,12 +183,19 @@ function tonicEvidence(
   let score = 0;
 
   if (p.last === tonic) {
-    score += o.endingWeight;
+    const factor = o.durationScaledCues ? cueDurationFactor(p.lastDuration, p.meanDuration) : 1;
+    score += o.endingWeight * factor;
     reasons.push(`ends on ${name}`);
   }
   if (p.first === tonic) {
-    score += o.firstWeight;
-    reasons.push(`starts on ${name}`);
+    // A melody that starts on the relative major of its final note is
+    // ambiguous: "C ... A" is usually A minor, not C major.
+    const ambiguous = o.relativeMajorGuard && p.last === (tonic + 9) % 12;
+    if (!ambiguous) {
+      const factor = o.durationScaledCues ? cueDurationFactor(p.firstDuration, p.meanDuration) : 1;
+      score += o.firstWeight * factor;
+      reasons.push(`starts on ${name}`);
+    }
   }
 
   const share = p.total > 0 ? p.weight[tonic] / p.total : 0;
@@ -123,8 +203,17 @@ function tonicEvidence(
   if (share >= 0.15) reasons.push(`${Math.round(share * 100)}% of the duration`);
 
   if (triad.every((pitchClass) => p.weight[pitchClass] > 0)) {
-    score += o.triadWeight;
-    reasons.push(`${name} triad present`);
+    if (o.triadByDuration) {
+      const triadShare =
+        p.total > 0
+          ? triad.reduce((sum, pitchClass) => sum + p.weight[pitchClass], 0) / p.total
+          : 0;
+      score += o.triadWeight * triadShare;
+      reasons.push(`${name} triad ${Math.round(triadShare * 100)}%`);
+    } else {
+      score += o.triadWeight;
+      reasons.push(`${name} triad present`);
+    }
   }
 
   return { score, reasons };
@@ -147,7 +236,7 @@ export function detectKey(
   const o = { ...DEFAULT_KEY_OPTIONS, ...options };
   const p = profileOf(notes);
 
-  const scored: Omit<KeyCandidate, "label">[] = [];
+  const scored: Omit<KeyCandidate, "label" | "tied" | "collectionLabel" | "collectionNotes">[] = [];
   const scales = Array.from({ length: 12 }, (_, root) => majorScale(root));
   const fits = scales.map((scale) => collectionFit(p, scale));
   const bestFit = Math.max(...fits);
@@ -176,7 +265,19 @@ export function detectKey(
   }
 
   scored.sort((a, b) => b.score - a.score || a.tonic - b.tonic);
+  if (scored.length === 0) return [];
+  const best = scored[0].score;
+  // A tie needs at least two candidates; the winner is marked as tied too, so
+  // the winner's flag answers "is this result ambiguous?" and the other tied
+  // candidates show what it is tied with.
+  const hasTie = scored.length > 1 && best - scored[1].score <= o.tieThreshold;
   return scored
     .slice(0, o.maxCandidates)
-    .map((c) => ({ ...c, label: `${PITCH_CLASS_NAMES[c.tonic]} ${MODE_SHORT[c.mode]}` }));
+    .map((c) => ({
+      ...c,
+      label: `${PITCH_CLASS_NAMES[c.tonic]} ${MODE_SHORT[c.mode]}`,
+      collectionLabel: collectionLabel(c.collectionRoot),
+      collectionNotes: collectionNotes(c.collectionRoot),
+      tied: hasTie && best - c.score <= o.tieThreshold,
+    }));
 }

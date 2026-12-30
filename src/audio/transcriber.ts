@@ -20,21 +20,25 @@ export const DEFAULT_TRANSCRIBE: TranscribeOptions = {
 
 let model: BasicPitch | null = null;
 
-/** The only place in the project that knows about Basic Pitch. */
-export async function transcribe(
-  audio: AudioBuffer,
+/**
+ * Run Basic Pitch on mono samples already resampled to 22050 Hz.
+ * Kept separate from `transcribe` so Node scripts and tests can reuse the
+ * exact same transcription pipeline with a model loaded from disk.
+ */
+export async function transcribeSamples(
+  samples: Float32Array,
+  pitchModel: BasicPitch,
   onProgress?: (fraction: number) => void,
   options: Partial<TranscribeOptions> = {},
 ): Promise<RawNote[]> {
   const o = { ...DEFAULT_TRANSCRIBE, ...options };
-  model ??= new BasicPitch(`${import.meta.env.BASE_URL}model/model.json`);
 
   const frames: number[][] = [];
   const onsets: number[][] = [];
   const contours: number[][] = [];
 
-  await model.evaluateModel(
-    audio,
+  await pitchModel.evaluateModel(
+    samples,
     (f, on, c) => {
       frames.push(...f);
       onsets.push(...on);
@@ -56,4 +60,14 @@ export async function transcribe(
     pitchMidi: e.pitchMidi,
     amplitude: e.amplitude,
   }));
+}
+
+/** The only place in the project that knows about Basic Pitch. */
+export async function transcribe(
+  audio: AudioBuffer,
+  onProgress?: (fraction: number) => void,
+  options: Partial<TranscribeOptions> = {},
+): Promise<RawNote[]> {
+  model ??= new BasicPitch(`${import.meta.env.BASE_URL}model/model.json`);
+  return transcribeSamples(audio.getChannelData(0), await model, onProgress, options);
 }
